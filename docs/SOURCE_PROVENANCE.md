@@ -89,7 +89,7 @@ The local cooper manifest fragment now pins the device-tree project to the immut
 The Kestrel source repository is pinned as a second project in `device/manifests/cooper.xml`:
 - Repository: `bryte6595-del/kestrel-mobile`
 - Checkout path: `vendor/kestrel`
-- Pinned source commit: `fe55d1de836848ed9cab314ea75a2e925a85004d`
+- Pinned source commit: `8bb336c538aedd84ce29bbf6b976357959a5a4de`
 
 This snapshot contains:
 - `apps/KestrelHome`: Android 2.3/API 10 launcher source with a dynamic app list and a foreground-only clock refresh.
@@ -114,3 +114,9 @@ The generated proprietary binaries are intentionally not stored in this public r
 - Independent cooper hardware notes are recorded in `docs/COOPER_REFERENCE_AUDIT.md`. The external Donut port is used only as corroborating hardware evidence; its kernel, modules and Donut-specific patches are not adopted as Kestrel's Gingerbread base.
 - The stock firmware research record now includes the Nigeria ECT listing for the same S5830JVKP2/S5830OJVKP1 build family as Kenya AFR/KEN. Neither archive has been downloaded or verified.
 - The offline blob extractor excludes generic framework libraries and the duplicate `libOmxVidEnc.so` module from the upstream historical pull list. The remaining proprietary list is provisional pending inspection of a verified stock system image.
+
+## Full platform manifest locking
+
+The CM-Archive Gingerbread manifest uses a moving default branch name and several project-specific `master` overrides. The Kestrel device and product source pins are immutable, but the complete platform source set is not yet frozen.
+
+Kestrel now includes `scripts/freeze-repo-manifest.sh` and `docs/SOURCE_LOCKING.md`. After a full repo sync, the script generates `manifests/gingerbread-lock.xml` using `repo manifest -r` and rejects projects that do not resolve to 40-character commit SHAs. No full lock file has been generated because the complete Android tree has not yet been synced.
