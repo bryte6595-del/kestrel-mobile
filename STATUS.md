@@ -16,7 +16,7 @@ Last updated: 2026-12-21
 - [x] Candidate Cooper BoardConfig patch and MSM7K HAL build patch added. They select the legacy camera service and enable the otherwise-disabled legacy HAL build.
 - [x] Offline stock blob extractor operates on an extracted stock /system tree, never ADB or the live handset. It captures stock libcamera.so as an optional reference only, not as a product copy, avoiding a collision with the built HAL.
 - [x] CI checks app/product source, GNU Make package filtering, the pinned Cooper kernel/device tree, the pinned Gingerbread camera framework/MSM7K HAL, all four hardware patches and synthetic offline extraction.
-- [x] Latest fully successful expanded CI run: **50848571517**, commit **26080dee23ea2c8bce227c5c5fbab869da802060**. It passed shell syntax, app/product static audit, hardware source checks, patch applicability, Makefile filtering and the synthetic extractor test. Later commits refine the optional stock HAL reference handling and are undergoing their own CI run.
+- [x] Latest expanded CI pass: **50848730400**, commit **7350c9fb2663da83640840bacbcfa337cdfa84dc**. It passed shell syntax, app/product static audit, all pinned hardware-source checks, all hardware patch applicability checks, GNU Make filtering and synthetic offline extraction including the optional reference-only stock camera HAL. Subsequent commits only refresh project documentation/status.
 
 ## Firmware research
 
