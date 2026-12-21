@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] cooper: select the legacy Qualcomm camera HAL
+
+The Cooper MSM7K kernel uses the legacy MSM camera ioctl stack and the
+S5K4ECGX sensor driver. Select the matching Froyo-era camera service path
+instead of the camera stub. The HAL is built separately from hardware/msm7k.
+
+---
+ BoardConfig.mk | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 0000000..0000000 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -24,3 +24,3 @@
+-USE_CAMERA_STUB:= true
+-#BOARD_USE_FROYO_LIBCAMERA := true
++USE_CAMERA_STUB := false
++BOARD_USE_FROYO_LIBCAMERA := true
+ COPYBIT_MSM7K := true
