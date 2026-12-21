@@ -89,7 +89,7 @@ The local cooper manifest fragment now pins the device-tree project to the immut
 The Kestrel source repository is pinned as a second project in `device/manifests/cooper.xml`:
 - Repository: `bryte6595-del/kestrel-mobile`
 - Checkout path: `vendor/kestrel`
-- Pinned source commit: `1f22fc38f6211aab156e1d086ed4658669b1d3a0`
+- Pinned source commit: `38b96b691fa068395c22d6e1fc91b551647dcbd7`
 
 This snapshot contains:
 - `apps/KestrelHome`: Android 2.3/API 10 launcher source with a dynamic app list and a foreground-only clock refresh.
@@ -108,3 +108,9 @@ The upstream cooper `extract-files.sh` uses `adb pull` from a running handset. K
 Kestrel now includes `scripts/extract-stock-blobs-offline.sh`. It accepts an already extracted stock `/system` directory, validates the complete file list from the historical cooper extraction script, copies the files into a private `vendor/samsung/cooper/proprietary` workspace and generates `cooper-vendor-blobs.mk`. It does not use ADB and does not flash or modify a handset.
 
 The generated proprietary binaries are intentionally not stored in this public repository. They must be sourced from a verified, exact-model GT-S5830 stock firmware package and reviewed for redistribution restrictions. The script has not yet been run because no stock system image has been downloaded and verified.
+
+## Additional device and firmware research
+
+- Independent cooper hardware notes are recorded in `docs/COOPER_REFERENCE_AUDIT.md`. The external Donut port is used only as corroborating hardware evidence; its kernel, modules and Donut-specific patches are not adopted as Kestrel's Gingerbread base.
+- The stock firmware research record now includes the Nigeria ECT listing for the same S5830JVKP2/S5830OJVKP1 build family as Kenya AFR/KEN. Neither archive has been downloaded or verified.
+- The offline blob extractor excludes generic framework libraries and the duplicate `libOmxVidEnc.so` module from the upstream historical pull list. The remaining proprietary list is provisional pending inspection of a verified stock system image.
