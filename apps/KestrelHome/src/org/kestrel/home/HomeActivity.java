@@ -1,32 +1,49 @@
 package org.kestrel.home;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.text.format.DateFormat;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.text.format.DateFormat;
+import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Minimal Android 2.3/API 10 home screen.
- * Uses legacy public intent actions and checks availability before launching.
+ * Uses public intent actions and a dynamic app list, with no background service.
  */
 public class HomeActivity extends Activity {
     private TextView clock;
+    private final Handler clockHandler = new Handler();
 
     private static final int PHONE = 0;
     private static final int CONTACTS = 1;
     private static final int MESSAGES = 2;
     private static final int ALARMS = 3;
     private static final int SETTINGS = 4;
+    private static final int APPS = 5;
 
     private final String[] labels = {
-        "Phone", "Contacts", "Messages", "Alarms", "Settings"
+        "Phone", "Contacts", "Messages", "Alarms", "Settings", "All apps"
+    };
+
+    private final Runnable clockTick = new Runnable() {
+        public void run() {
+            refreshClock();
+            clockHandler.postDelayed(this, 60000);
+        }
     };
 
     @Override
@@ -35,7 +52,7 @@ public class HomeActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(16, 18, 16, 14);
+        root.setPadding(16, 12, 16, 10);
         root.setBackgroundColor(0xff101820);
 
         TextView brand = new TextView(this);
@@ -44,29 +61,32 @@ public class HomeActivity extends Activity {
         brand.setTextSize(26);
         brand.setGravity(Gravity.CENTER);
         root.addView(brand, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.FILL_PARENT, 54));
+            LinearLayout.LayoutParams.FILL_PARENT, 50));
 
         clock = new TextView(this);
         clock.setTextColor(0xffb8d8df);
         clock.setTextSize(18);
         clock.setGravity(Gravity.CENTER);
         root.addView(clock, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.FILL_PARENT, 46));
+            LinearLayout.LayoutParams.FILL_PARENT, 42));
 
         for (int i = 0; i < labels.length; i++) {
             final int action = i;
             Button button = new Button(this);
             button.setText(labels[i]);
             button.setTextSize(17);
-            button.setMinHeight(48);
             button.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View view) {
-                    launch(action);
+                    if (action == APPS) {
+                        showApps();
+                    } else {
+                        launch(action);
+                    }
                 }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.FILL_PARENT, 0, 1.0f);
-            lp.topMargin = 4;
+            lp.topMargin = 3;
             root.addView(button, lp);
         }
 
@@ -77,14 +97,21 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        refreshClock();
+        clockHandler.removeCallbacks(clockTick);
+        clockHandler.post(clockTick);
+    }
+
+    @Override
+    protected void onPause() {
+        clockHandler.removeCallbacks(clockTick);
+        super.onPause();
     }
 
     private void refreshClock() {
         if (clock == null) return;
         String pattern = DateFormat.is24HourFormat(this) ? "EEE, dd MMM   HH:mm"
                                                          : "EEE, dd MMM   h:mm a";
-        clock.setText(android.text.format.DateFormat.format(pattern, new Date()));
+        clock.setText(DateFormat.format(pattern, new Date()));
     }
 
     private Intent buildIntent(int action) {
@@ -98,7 +125,6 @@ public class HomeActivity extends Activity {
                 intent.setType("vnd.android.cursor.dir/contact");
                 break;
             case MESSAGES:
-                // This legacy MIME intent works on Android 2.x messaging apps.
                 intent = new Intent(Intent.ACTION_VIEW);
                 intent.setType("vnd.android-dir/mms-sms");
                 break;
@@ -111,7 +137,6 @@ public class HomeActivity extends Activity {
             default:
                 return null;
         }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return intent;
     }
 
@@ -135,9 +160,47 @@ public class HomeActivity extends Activity {
         }
     }
 
+    private void showApps() {
+        final PackageManager pm = getPackageManager();
+        Intent query = new Intent(Intent.ACTION_MAIN);
+        query.addCategory(Intent.CATEGORY_LAUNCHER);
+
+        final List<ResolveInfo> apps = pm.queryIntentActivities(query, 0);
+        Collections.sort(apps, new ResolveInfo.DisplayNameComparator(pm));
+
+        if (apps.size() == 0) {
+            showUnavailable();
+            return;
+        }
+
+        CharSequence[] names = new CharSequence[apps.size()];
+        for (int i = 0; i < apps.size(); i++) {
+            names[i] = apps.get(i).loadLabel(pm);
+        }
+
+        new AlertDialog.Builder(this)
+            .setTitle("Applications")
+            .setItems(names, new DialogInterface.OnClickListener() {
+                public void onClick(DialogInterface dialog, int which) {
+                    ResolveInfo app = apps.get(which);
+                    Intent launch = new Intent(Intent.ACTION_MAIN);
+                    launch.addCategory(Intent.CATEGORY_LAUNCHER);
+                    launch.setClassName(app.activityInfo.packageName,
+                                        app.activityInfo.name);
+                    try {
+                        startActivity(launch);
+                    } catch (RuntimeException error) {
+                        showUnavailable();
+                    }
+                }
+            })
+            .setNegativeButton("Close", null)
+            .show();
+    }
+
     private void showUnavailable() {
-        android.widget.Toast.makeText(this,
+        Toast.makeText(this,
             "This function is not available on this build.",
-            android.widget.Toast.LENGTH_SHORT).show();
+            Toast.LENGTH_SHORT).show();
     }
 }
