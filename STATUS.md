@@ -14,7 +14,7 @@ Last updated: 2026-12-21
 - [x] Cooper init permission patch added for root:system 0660 on /dev/ledflash.
 - [x] Camera HAL route identified: Gingerbread CameraService supports BOARD_USE_FROYO_LIBCAMERA; MSM7K Qualcomm HAL exports HAL_openCameraHardware and loads liboemcamera.so.
 - [x] Candidate Cooper BoardConfig patch and MSM7K HAL build patch added. They select the legacy camera service and enable the otherwise-disabled legacy HAL build.
-- [x] Offline stock blob extractor operates on an extracted stock /system tree, never ADB or the live handset. It captures stock libcamera.so as an optional reference only, not as a product copy, avoiding a collision with the built HAL.
+- [x] Offline stock blob extractor operates on an extracted stock /system tree, never ADB or the live handset. It includes the AR6000 driver/firmware and WLAN tools plus radio, camera, audio, GPS, sensor and Adreno payloads. It preserves stock libcamera.so as an optional reference only, excludes framework-owned camera libraries, and omits duplicate hostapd/egl.cfg and unused lights.msm7k destinations.
 - [x] CI checks app/product source, GNU Make package filtering, the pinned Cooper kernel/device tree, the pinned Gingerbread camera framework/MSM7K HAL, all four hardware patches and synthetic offline extraction.
 - [x] Latest expanded CI pass: **50849706252**, commit **7f1b438e526839e39c6cb480f1dcd3faf0e0ae82**. It passed shell syntax, app/product static audit, all pinned hardware-source checks, all hardware patch applicability checks, GNU Make filtering and synthetic offline extraction including the optional reference-only stock camera HAL. This validates source consistency only, not compilation or physical hardware.
 
@@ -27,7 +27,7 @@ Last updated: 2026-12-21
 
 ## Hardware findings
 
-- Cooper kernel source has S5K4ECGX sensor support, the MSM camera stack, camera flash support and the ledflash character driver.
+- Cooper kernel source candidate has S5K4ECGX sensor support, the MSM camera stack, camera flash support and the ledflash character driver. Its Wi-Fi and storage module ABI still needs matching against the stock ar6000.ko and the device-tree fsr/sec_param modules.
 - The reference kernel defconfig enables CONFIG_MSM_CAMERA, CONFIG_S5K4ECGX_COOPER and CONFIG_MSM_CAMERA_FLASH, but disables CONFIG_MSM_CAMERA_V4L2. A generic V4L2 camera HAL is the wrong path.
 - The legacy Gingerbread camera service can use the old Qualcomm MSM7K HAL. The HAL expects liboemcamera.so from the matching stock firmware. This is a source-compatible route, not yet a compiled or hardware-verified camera.
 - The Cooper ledflash driver accepts ASCII 1 to set CAM_FLASH_ENSET high and 0 to clear ENSET and FLEN. Its old write path dereferenced a userspace pointer directly; Kestrel's patch hardens that path.
@@ -54,4 +54,4 @@ Last updated: 2026-12-21
 
 ## Current decision
 
-**Do not package or flash a release image yet.** The new Torch app, kernel hardening patch, init permission patch and candidate camera HAL patches are real source changes, and the expanded CI confirms that the patches apply to the pinned reference sources. CI does not compile Android, build a kernel, verify proprietary blobs or test the physical phone. The stock firmware archive is still missing, and the physical partition map remains unresolved. Keep the current phone installation untouched. The full ROM build also needs a separate suitable 64-bit legacy build host; the Dell E6510 with 4 GB RAM is not suitable for a full build.
+**Do not package or flash a release image yet.** KestrelTorch sends newline-terminated commands, so the original atoi()-based driver has a definite command terminator; the init patch grants the system app access. The kernel patch adds safe userspace copying and a reset delay, but the product still selects the device-tree prebuilt kernel until a patched kernel is built and explicitly selected as TARGET_PREBUILT_KERNEL. The legacy MSM7K camera HAL route and patches are source-validated, but still need stock blobs and a real build. CI does not compile Android, build a kernel, verify proprietary module ABIs or test the physical phone. The stock firmware archive is still missing, and the physical partition map remains unresolved. Keep the current phone installation untouched. The full ROM build also needs a separate suitable 64-bit legacy build host; the Dell E6510 with 4 GB RAM is not suitable for a full build.
