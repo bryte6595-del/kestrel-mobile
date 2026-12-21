@@ -16,6 +16,8 @@ PROP_DIR="$OUT_DIR/proprietary"
 
 # Files listed by the historical cooper extraction script.
 # Keep this list local: proprietary binaries must not be committed publicly.
+# The device tree already supplies hostapd, egl.cfg and lights.cooper;
+# do not generate duplicate destinations or ship an unused lights.msm7k HAL.
 FILES='
 lib/libril.so
 lib/libsecril-client.so
@@ -69,7 +71,6 @@ wifi/ath6k/AR6003/hw2.0/bdata.SD31.bin
 wifi/ath6k/AR6003/hw2.0/bdata.SD31.bin.04
 wifi/ath6k/AR6003/hw2.0/data.patch.bin
 wifi/ath6k/AR6003/hw2.0/otp.bin.z77
-bin/hostapd
 bin/wlan_mac
 bin/wlan_tool
 bin/wmiconfig
@@ -78,7 +79,6 @@ lib/liba2dp.so
 lib/libaudioeq.so
 lib/hw/gps.msm7k.so
 bin/gpsd
-lib/hw/lights.msm7k.so
 lib/hw/sensors.default.so
 bin/memsicd
 lib/libacc.so
@@ -92,7 +92,6 @@ lib/egl/libGLESv2_adreno200.so
 etc/firmware/yamato_pfp.fw
 etc/firmware/yamato_pm4.fw
 lib/libgsl.so
-lib/egl/egl.cfg
 '
 
 # Keep the stock HAL as an optional reference for comparison only. Kestrel builds
