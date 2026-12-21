@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Candidate historical device tree. Audit its branch and dependencies before syncing. -->
+  <remote name="github" fetch="https://github.com/" />
+  <project name="LineageOS/android_device_samsung_cooper"
+           path="device/samsung/cooper"
+           remote="github"
+           revision="gb-release-7.2" />
+</manifest>
