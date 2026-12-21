@@ -30,9 +30,11 @@ Test boot/recovery, display/touch, calls, SMS, mobile data, Wi-Fi, Bluetooth, au
 ## Phase 3 — Kestrel experience
 
 Source-level work now in place:
-- KestrelHome launcher with a dynamic app list and low-overhead foreground clock refresh.
+- KestrelHome launcher with a dynamic app list, foreground-only clock refresh, and direct Notes/Torch shortcuts.
 - KestrelNotes local-only notes app using private SharedPreferences.
-- Kestrel Cooper product makefile that includes the two Kestrel apps and removes selected nonessential packages.
+- KestrelTorch system app using the Cooper ledflash character device, plus kernel and init patches.
+- Candidate legacy MSM7K camera HAL and Gingerbread camera-service patches.
+- Kestrel Cooper product makefile that includes the three Kestrel apps and removes selected nonessential packages.
 - Core app inventory identifying Gingerbread-era projects already present for Phone, Contacts, SMS/MMS, Clock, Calendar, Calculator, File Manager, Music, Gallery, Recorder, FM and Camera.
 
 Remaining work:
