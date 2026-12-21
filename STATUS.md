@@ -18,6 +18,7 @@ Last updated: 2026-12-21
 - [x] KestrelHome updated with dynamic app drawer and minute-level clock refresh while foregrounded.
 - [x] Kestrel Cooper product definition added, including lean package exclusions and Kestrel app inclusion.
 - [x] Local manifest pins the candidate device tree and Kestrel source snapshot to immutable commits.
+- [x] Static Kestrel app/product integration audit script added at `scripts/audit-kestrel-apps.sh`.
 - [x] Historical Gingerbread build-host requirements researched and recorded in [BUILD_ENVIRONMENT.md](docs/BUILD_ENVIRONMENT.md).
 
 ## Firmware research result
@@ -44,6 +45,7 @@ Last updated: 2026-12-21
 - [ ] Complete device-tree dependency and source-history audit.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
 - [ ] Proprietary blob extraction from a matching stock firmware image.
+- [ ] Run `scripts/audit-kestrel-apps.sh` against a checked-out source tree.
 - [ ] Compile KestrelHome and KestrelNotes in the Gingerbread build system.
 - [ ] Provision a suitable 64-bit legacy build host (the recorded Dell E6510 has only 4 GB RAM and is unsuitable for a full ROM build).
 - [ ] Reproducible clean ROM build in a pinned legacy build environment.
