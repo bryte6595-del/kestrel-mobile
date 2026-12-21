@@ -12,15 +12,30 @@ jobs:
       - name: Check shell syntax
         run: |
           bash -n scripts/audit-kestrel-apps.sh
+          bash -n scripts/audit-cooper-hardware.sh
           bash -n scripts/freeze-repo-manifest.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
+      - name: Checkout pinned Cooper kernel reference
+        uses: actions/checkout@v4
+        with:
+          repository: androidarmv6/android_kernel_samsung_msm7x27
+          ref: e1efa8d7e72b8d980f94eff9c6e0376ac6178772
+          path: third_party/cooper-kernel
+      - name: Checkout pinned Cooper device tree
+        uses: actions/checkout@v4
+        with:
+          repository: LineageOS/android_device_samsung_cooper
+          ref: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
+          path: third_party/cooper-device
+      - name: Audit Cooper hardware sources and patch applicability
+        run: bash scripts/audit-cooper-hardware.sh third_party/cooper-kernel third_party/cooper-device
       - name: Parse and test product Makefile filtering
         run: |
           cat > /tmp/kestrel-product-test.mk <<'MAKE'
           define inherit-product
-          $(eval PRODUCT_PACKAGES += Browser Camera Phone SamsungServiceMode toggleshutter)
+          $(eval PRODUCT_PACKAGES += Browser Camera Torch Phone SamsungServiceMode toggleshutter)
           $(eval PRODUCT_COPY_FILES += frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml)
           $(eval PRODUCT_COPY_FILES += frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml)
           $(eval PRODUCT_COPY_FILES += keep.conf:system/etc/keep.conf)
@@ -32,9 +47,9 @@ jobs:
           MAKE
           make -f /tmp/kestrel-product-test.mk --no-print-directory > /tmp/kestrel-product-test.out
           cat /tmp/kestrel-product-test.out
-          grep -Eq 'PACKAGES=.*Phone.*KestrelHome.*KestrelNotes' /tmp/kestrel-product-test.out
+          grep -Eq 'PACKAGES=.*Phone.*KestrelHome.*KestrelNotes.*KestrelTorch' /tmp/kestrel-product-test.out
           grep -q 'keep.conf:system/etc/keep.conf' /tmp/kestrel-product-test.out
-          ! grep -Eq '(^|[[:space:]])(Camera|SamsungServiceMode|toggleshutter)([[:space:]]|$)' /tmp/kestrel-product-test.out
+          ! grep -Eq '(^|[[:space:]])(Camera|Torch|SamsungServiceMode|toggleshutter)([[:space:]]|$)' /tmp/kestrel-product-test.out
       - name: Test offline blob extractor with synthetic files
         run: |
           set -eu
