@@ -1,0 +1,40 @@
+# Build plan
+
+## Phase 0 — source and hardware audit
+
+1. Confirm exact model from handset Download/Recovery mode and stock firmware metadata.
+2. Obtain and verify the stock firmware package for GT-S5830.
+3. Audit the candidate device tree and all referenced repositories.
+4. Resolve source manifest revisions and proprietary dependency list.
+5. Verify the physical partition map and boot/recovery size limits.
+6. Pin a legacy build environment in an isolated VM or container.
+
+**Exit condition:** all sources and dependencies have traceable provenance; no unresolved model or partition ambiguity.
+
+## Phase 1 — untouched baseline build
+
+1. Sync the exact platform and device sources.
+2. Extract only required proprietary files from matching firmware.
+3. Build the historical baseline without Kestrel customizations.
+4. Save logs, tool versions, source revisions and artifact checksums.
+5. Inspect image contents and sizes.
+
+**Exit condition:** clean, repeatable build. This still does not prove the image boots.
+
+## Phase 2 — baseline hardware validation
+
+Test boot/recovery, display/touch, calls, SMS, mobile data, Wi-Fi, Bluetooth, audio, camera, sensors, GPS, storage and charging on hardware with a verified recovery route.
+
+**Exit condition:** documented test results and no critical regression.
+
+## Phase 3 — Kestrel experience
+
+Add KestrelHome and then core applications in small, reviewable changes. Keep Android's proven providers and hardware services unless a replacement is necessary and tested.
+
+## Phase 4 — measured optimization
+
+Collect idle and workload memory, boot time, battery drain and app launch measurements. Change one setting at a time and retain before/after evidence.
+
+## Phase 5 — release packaging
+
+Only after the previous gates pass: produce signed/unsigned package as appropriate, verify checksums, test recovery/rollback, and document exact installation steps. Never use a generic flash recipe.
