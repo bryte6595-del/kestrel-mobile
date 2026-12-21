@@ -17,7 +17,8 @@ for path in \
   apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java \
   products/AndroidProducts.mk \
   products/kestrel_cooper.mk \
-  device/manifests/cooper.xml; do
+  device/manifests/cooper.xml \
+  scripts/apply-cooper-patches.sh; do
   [[ -f "$ROOT/$path" ]] || fail "missing $path"
 done
 pass "required Kestrel app, product and manifest files exist"
@@ -56,8 +57,11 @@ grep -q 'PRODUCT_COPY_FILES := $(filter-out' "$ROOT/products/kestrel_cooper.mk" 
 pass "product includes KestrelTorch while keeping unverified camera stack gated"
 
 grep -q 'LineageOS/android_device_samsung_cooper' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference cooper tree"
+grep -q 'androidarmv6/android_kernel_samsung_msm7x27' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not include the Cooper kernel candidate"
+grep -q 'CM-Archive/android_hardware_msm7k' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin MSM7K camera HAL source"
+grep -q 'CM-Archive/android_frameworks_base' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin Gingerbread camera framework"
 grep -q 'bryte6595-del/kestrel-mobile' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference Kestrel sources"
-pass "local manifest references both pinned source projects"
+pass "local manifest pins Cooper device/kernel, legacy camera framework/HAL and Kestrel source"
 
 echo
 echo "Static source audit complete. This does not compile the apps or certify hardware compatibility."
