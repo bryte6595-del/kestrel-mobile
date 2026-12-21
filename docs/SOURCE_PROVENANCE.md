@@ -89,7 +89,7 @@ The local cooper manifest fragment now pins the device-tree project to the immut
 The Kestrel source repository is pinned as a second project in `device/manifests/cooper.xml`:
 - Repository: `bryte6595-del/kestrel-mobile`
 - Checkout path: `vendor/kestrel`
-- Pinned source commit: `97c7704572b92ebd70f9cf8bbf144baaa4de8386`
+- Pinned source commit: `e14594b5401a4f7e00db9f387553daec7516ddf3`
 
 This snapshot contains:
 - `apps/KestrelHome`: Android 2.3/API 10 launcher source with a dynamic app list and a foreground-only clock refresh.
