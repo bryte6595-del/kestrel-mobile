@@ -29,7 +29,20 @@ Test boot/recovery, display/touch, calls, SMS, mobile data, Wi-Fi, Bluetooth, au
 
 ## Phase 3 — Kestrel experience
 
-Add KestrelHome and then core applications in small, reviewable changes. Keep Android's proven providers and hardware services unless a replacement is necessary and tested.
+Source-level work now in place:
+- KestrelHome launcher with a dynamic app list and low-overhead foreground clock refresh.
+- KestrelNotes local-only notes app using private SharedPreferences.
+- Kestrel Cooper product makefile that includes the two Kestrel apps and removes selected nonessential packages.
+- Core app inventory identifying Gingerbread-era projects already present for Phone, Contacts, SMS/MMS, Clock, Calendar, Calculator, File Manager, Music, Gallery, Recorder, FM and Camera.
+
+Remaining work:
+1. Compile the two Kestrel apps against the exact Gingerbread tree.
+2. Resolve any API/build-system incompatibilities.
+3. Confirm product makefile discovery and package selection.
+4. Audit the final package list and estimated system image size.
+5. Keep Camera and FM out of release claims until their HALs and hardware are validated.
+
+Do not replace proven platform applications merely for branding. Customize only where it improves the feature-phone experience without increasing background load.
 
 ## Phase 4 — measured optimization
 
