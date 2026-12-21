@@ -50,7 +50,7 @@ Last updated: 2026-12-21
 ## Not yet verified
 
 - [ ] Stock firmware binary downloaded and checksum-verified.
-- [ ] GitHub Actions source-check workflow run completed and reviewed.
+- [x] GitHub Actions source-check workflow completed successfully (latest full pass: `96ca9cd`).
 - [ ] Actual physical partition map and usable system partition capacity.
 - [ ] Complete device-tree dependency and source-history audit.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
