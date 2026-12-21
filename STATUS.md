@@ -13,6 +13,11 @@ Last updated: 2026-12-21
 - [x] Static device-tree audit completed; blocking configuration anomalies recorded in [DEVICE_TREE_AUDIT.md](docs/DEVICE_TREE_AUDIT.md).
 - [x] KestrelHome launcher source corrected for Android 2.3-era intent compatibility and unavailable-app handling.
 - [x] Online stock-firmware candidates researched and recorded in [STOCK_FIRMWARE_RESEARCH.md](docs/STOCK_FIRMWARE_RESEARCH.md).
+- [x] Core Gingerbread application source inventory completed in [CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md).
+- [x] KestrelNotes offline notes application source added (local SharedPreferences, no network permission).
+- [x] KestrelHome updated with dynamic app drawer and minute-level clock refresh while foregrounded.
+- [x] Kestrel Cooper product definition added, including lean package exclusions and Kestrel app inclusion.
+- [x] Local manifest pins the candidate device tree and Kestrel source snapshot to immutable commits.
 
 ## Firmware research result
 
@@ -38,7 +43,8 @@ Last updated: 2026-12-21
 - [ ] Complete device-tree dependency and source-history audit.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
 - [ ] Proprietary blob extraction from a matching stock firmware image.
-- [ ] Reproducible clean build in a pinned legacy build environment.
+- [ ] Compile KestrelHome and KestrelNotes in the Gingerbread build system.
+- [ ] Reproducible clean ROM build in a pinned legacy build environment.
 - [ ] Boot and recovery image sizes against verified device limits.
 - [ ] First boot on physical hardware.
 - [ ] Telephony, SMS, Wi-Fi, Bluetooth, audio, camera, GPS, sensors and battery tests.
@@ -47,4 +53,4 @@ Last updated: 2026-12-21
 
 ## Current decision
 
-**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates. Static device-tree review found unresolved camera, partition-size and configuration anomalies. Keep the tree as a reference until these are reconciled. Continue source and firmware analysis without touching the phone's current installation.
+**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates. Static device-tree review found unresolved camera, partition-size and configuration anomalies. Keep the tree as a reference until these are reconciled. Kestrel now has a source-level app inventory, a native offline Notes app, a dynamic launcher app list and a product makefile. These additions are not yet compiled or integrated into a built image. Continue source and firmware analysis without touching the phone's current installation.
