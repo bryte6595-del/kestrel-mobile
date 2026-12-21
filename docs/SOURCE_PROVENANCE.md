@@ -89,7 +89,7 @@ The local cooper manifest fragment now pins the device-tree project to the immut
 The Kestrel source repository is pinned as a second project in `device/manifests/cooper.xml`:
 - Repository: `bryte6595-del/kestrel-mobile`
 - Checkout path: `vendor/kestrel`
-- Pinned source commit: `925538215adad48daee41bda8b5ee4598d14654b`
+- Pinned source commit: `51af6d3c7cabc1fea71c02fc8f9e9e2c634435fe`
 
 This snapshot contains:
 - `apps/KestrelHome`: Android 2.3/API 10 launcher source with a dynamic app list and a foreground-only clock refresh.
@@ -100,3 +100,11 @@ This snapshot contains:
 The Gingerbread platform manifest lists source projects for Phone, Contacts, Mms, DeskClock, Calendar, Calculator, FileManager, Music, Gallery, SoundRecorder, FM, Camera, Bluetooth and Settings. Kestrel's app inventory and inclusion policy are in `docs/CORE_APP_INVENTORY.md`.
 
 These are source-level integrations only. The apps have not yet been compiled, the product makefile has not been exercised by the historical build system, and no ROM image has been generated. The product configuration inherits the candidate device tree, including its unresolved camera and partition configuration anomalies. Do not treat this as a validated product build.
+
+## Offline stock-firmware blob extraction
+
+The upstream cooper `extract-files.sh` uses `adb pull` from a running handset. Kestrel must not use that method because the project is being developed independently of the phone's current installation.
+
+Kestrel now includes `scripts/extract-stock-blobs-offline.sh`. It accepts an already extracted stock `/system` directory, validates the complete file list from the historical cooper extraction script, copies the files into a private `vendor/samsung/cooper/proprietary` workspace and generates `cooper-vendor-blobs.mk`. It does not use ADB and does not flash or modify a handset.
+
+The generated proprietary binaries are intentionally not stored in this public repository. They must be sourced from a verified, exact-model GT-S5830 stock firmware package and reviewed for redistribution restrictions. The script has not yet been run because no stock system image has been downloaded and verified.
