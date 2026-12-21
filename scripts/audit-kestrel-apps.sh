@@ -12,6 +12,9 @@ for path in \
   apps/KestrelNotes/Android.mk \
   apps/KestrelNotes/AndroidManifest.xml \
   apps/KestrelNotes/src/org/kestrel/notes/NotesActivity.java \
+  apps/KestrelTorch/Android.mk \
+  apps/KestrelTorch/AndroidManifest.xml \
+  apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java \
   products/AndroidProducts.mk \
   products/kestrel_cooper.mk \
   device/manifests/cooper.xml; do
@@ -19,15 +22,16 @@ for path in \
 done
 pass "required Kestrel app, product and manifest files exist"
 
-grep -q 'android:minSdkVersion="10"' "$ROOT/apps/KestrelHome/AndroidManifest.xml" || fail "KestrelHome min SDK is not API 10"
-grep -q 'android:minSdkVersion="10"' "$ROOT/apps/KestrelNotes/AndroidManifest.xml" || fail "KestrelNotes min SDK is not API 10"
-pass "both apps declare Android API 10 minimum"
+for app in KestrelHome KestrelNotes KestrelTorch; do
+  grep -q 'android:minSdkVersion="10"' "$ROOT/apps/$app/AndroidManifest.xml" || fail "$app min SDK is not API 10"
+done
+pass "all three apps declare Android API 10 minimum"
 
 grep -q 'android.intent.category.HOME' "$ROOT/apps/KestrelHome/AndroidManifest.xml" || fail "KestrelHome is not registered as HOME"
 grep -q 'android.intent.category.LAUNCHER' "$ROOT/apps/KestrelNotes/AndroidManifest.xml" || fail "KestrelNotes is not registered in app launcher"
-pass "launcher intent filters are present"
+grep -q 'android.intent.category.LAUNCHER' "$ROOT/apps/KestrelTorch/AndroidManifest.xml" || fail "KestrelTorch is not registered in app launcher"
 grep -q 'org.kestrel.notes.NotesActivity' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher does not expose the Notes shortcut"
-pass "Kestrel Notes is directly reachable from the home screen"
+pass "launcher and utility intent filters are present"
 
 if grep -Rqi 'android.permission.INTERNET' "$ROOT/apps/KestrelNotes/AndroidManifest.xml"; then
   fail "KestrelNotes unexpectedly requests internet permission"
@@ -35,13 +39,20 @@ fi
 grep -q 'SharedPreferences' "$ROOT/apps/KestrelNotes/src/org/kestrel/notes/NotesActivity.java" || fail "Notes does not use local preferences storage"
 pass "Notes has local storage and no internet permission"
 
+grep -q 'android:sharedUserId="android.uid.system"' "$ROOT/apps/KestrelTorch/AndroidManifest.xml" || fail "KestrelTorch lacks system shared UID"
+grep -q 'LOCAL_CERTIFICATE := platform' "$ROOT/apps/KestrelTorch/Android.mk" || fail "KestrelTorch is not platform-signed"
+grep -q '/dev/ledflash' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch does not target the Cooper flash device"
+grep -q 'copy_from_user' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "LED flash write hardening patch is missing"
+pass "KestrelTorch uses the Cooper character device with platform identity and a hardened driver patch"
+
 grep -q 'KestrelHome' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelHome"
 grep -q 'KestrelNotes' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelNotes"
+grep -q 'KestrelTorch' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelTorch"
 grep -q 'device/samsung/cooper/device_cooper.mk' "$ROOT/products/kestrel_cooper.mk" || fail "product does not inherit cooper device configuration"
 grep -q 'PRODUCT_PACKAGES := $(filter-out' "$ROOT/products/kestrel_cooper.mk" || fail "product package exclusions do not use valid GNU Make filter-out"
-grep -q 'Camera,' "$ROOT/products/kestrel_cooper.mk" || fail "unvalidated camera app is not excluded"
+grep -q 'Camera Torch,' "$ROOT/products/kestrel_cooper.mk" || fail "unvalidated camera and old Torch apps are not excluded"
 grep -q 'PRODUCT_COPY_FILES := $(filter-out' "$ROOT/products/kestrel_cooper.mk" || fail "camera feature declarations are not filtered"
-pass "camera app and feature declarations stay disabled until HAL validation"
+pass "product includes KestrelTorch while keeping unverified camera stack gated"
 
 grep -q 'LineageOS/android_device_samsung_cooper' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference cooper tree"
 grep -q 'bryte6595-del/kestrel-mobile' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference Kestrel sources"
