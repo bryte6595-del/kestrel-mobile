@@ -90,9 +90,15 @@ KestrelTorch app.
 - CI checks that the kernel and device patches apply to pinned sources and
   that the product and app wiring remain consistent.
 
-The app switches the light off when it leaves the foreground. If the node is
-missing or access is denied, it reports that hardware is unavailable rather
-than claiming success.
+The app writes two bytes (ASCII 0 or 1 followed by newline). That newline is
+important: the original driver calls atoi() directly on the userspace pointer,
+so the terminator makes it stop at the end of the supplied command even when
+the prebuilt kernel is still in use. The app also sends OFF on startup before
+allowing the user to enable the light, and sends OFF when it leaves the
+foreground. The kernel patch remains the preferred hardening: it uses
+copy_from_user and resets ENSET/FLEN with the required delay before torch mode.
+If the node is missing or access is denied, the app reports hardware
+unavailable rather than claiming success.
 
 ## Release gates
 
