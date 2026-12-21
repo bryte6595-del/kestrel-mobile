@@ -79,7 +79,7 @@ KestrelTorch app.
 ## Kestrel implementation added
 
 - apps/KestrelTorch: small Android API 10 system app, no camera API
-  dependency; writes the verified one-byte control values to /dev/ledflash.
+  dependency; writes newline-terminated two-byte control values to /dev/ledflash. This is accepted by the hardened driver and gives the original atoi()-based driver a definite terminator.
 - KestrelHome has a direct Torch shortcut.
 - device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch:
   hardens the old character driver write path.
