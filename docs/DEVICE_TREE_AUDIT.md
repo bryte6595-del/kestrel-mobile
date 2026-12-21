@@ -44,6 +44,26 @@ The product makefile lists `FM` twice and assigns `ro.media.dec.jpeg.memcap` twi
 
 The product makefile copies camera autofocus and flash-autofocus feature declarations while the board config enables a camera stub. Feature XML can advertise hardware capabilities without proving the camera HAL works. Validate the actual HAL and camera service, not just permission XML.
 
+### 6. Wi-Fi is a proprietary AR6000/AR6003 stack
+
+The historical Cooper extraction list identifies:
+- system/wifi/ar6000.ko
+- AR6003 firmware and calibration payloads under wifi/ath6k/AR6003/hw2.0
+- wlan_mac, wlan_tool and wmiconfig userspace tools
+
+The device init script defines wlan_tool and wlan_mac services. The reference
+kernel defconfigs inspected so far disable CONFIG_ATH6K_LEGACY, so do not
+replace this stack with an unrelated in-tree ath6kl driver. The exact
+ar6000.ko module ABI must be checked against the selected kernel using the
+stock module's vermagic and symbol dependencies. Kestrel's offline extractor
+includes the proprietary driver, firmware and tools, but they have not yet
+been extracted from a verified stock archive.
+
+The historical tree also copies hostapd and egl.cfg from vendor payloads,
+while device_cooper.mk already supplies its own hostapd and egl.cfg. Kestrel's
+extractor intentionally omits those duplicate destinations. It also omits
+the unused lights.msm7k HAL because the product builds lights.cooper.
+
 ## Partition information: do not over-interpret
 
 The candidate `recovery.fstab` maps:
