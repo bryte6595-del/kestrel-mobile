@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!--
-    Pinned candidate for Samsung GT-S5830 (cooper).
-    This manifest is a local-manifest fragment, not a standalone platform manifest.
-    Keep the revision pinned until a reviewed source update is deliberately approved.
-  -->
+  <!-- Pinned candidate for Samsung GT-S5830 (cooper). -->
   <remote name="github" fetch="https://github.com/" />
+
   <project name="LineageOS/android_device_samsung_cooper"
            path="device/samsung/cooper"
            remote="github"
            revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
+
+  <!-- Kestrel applications and product definitions. -->
+  <project name="bryte6595-del/kestrel-mobile"
+           path="vendor/kestrel"
+           remote="github"
+           revision="21a27ed12b6dc11047d47b3094bc17d0844baf45" />
 </manifest>
