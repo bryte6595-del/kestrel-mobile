@@ -40,3 +40,15 @@ Use the AFR/Kenya S5830JVKP2 package as the first candidate for offline inspecti
 Do not flash either package. The next engineering action is to obtain the archive in the build workspace, verify the reported checksum, inspect its contents and partition metadata, then extract required proprietary files offline. Do not assume the package contains a complete partition map merely because it is a one-file firmware archive.
 
 No firmware binary has yet been downloaded or inspected in this project. Do not describe this research record as a validated firmware extraction.
+
+## Additional Nigeria-region candidate: ECT
+
+SamFW's GT-S5830 firmware index also lists product code ECT (Nigeria) with PDA S5830JVKP2. AndroidMTK independently lists the same GT-S5830 build for Nigeria:
+- PDA: S5830JVKP2
+- CSC: S5830OJVKP1
+- Modem: S5830XWKP7
+- Android: 2.3.3
+- AndroidMTK listing: https://androidmtk.com/samsung-galaxy-ace-s5830-stock-rom
+- SamFW model index: https://samfw.com/firmware/GT-S5830
+
+This is a useful regional mirror/candidate because ECT is identified as Nigeria, but it is still not proof of the phone's original sales region. The Kenya AFR/KEN and Nigeria ECT listings point to the same PDA/CSC family, so they are not two independent firmware versions.
