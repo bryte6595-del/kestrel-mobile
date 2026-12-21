@@ -100,9 +100,7 @@ lib/egl/egl.cfg
 '
 
 # Fail before copying anything if the supplied firmware is incomplete.
-MISSING=""
-printf '%s\n' "$FILES" | while IFS= read -r rel; do
-    [ -n "$rel" ] || continue
+for rel in $FILES; do
     if [ ! -f "$SYSTEM_DIR/$rel" ]; then
         echo "MISSING: /system/$rel" >&2
         exit 1
@@ -110,8 +108,7 @@ printf '%s\n' "$FILES" | while IFS= read -r rel; do
 done
 
 # Copy into a private vendor workspace, preserving Android system paths.
-printf '%s\n' "$FILES" | while IFS= read -r rel; do
-    [ -n "$rel" ] || continue
+for rel in $FILES; do
     mkdir -p "$PROP_DIR/$(dirname "$rel")"
     cp -p "$SYSTEM_DIR/$rel" "$PROP_DIR/$rel"
 done
