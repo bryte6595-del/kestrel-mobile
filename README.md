@@ -16,15 +16,17 @@ A lightweight, feature-phone-style Android system project for the **Samsung Gala
 
 ## Current status
 
-**Stage: application source and product configuration.** KestrelHome, KestrelNotes and a lean product definition now exist in source form. No application or ROM build has yet been completed, and no hardware or installation test has passed. See [STATUS.md](STATUS.md), [docs/CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md) and [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
+**Stage: application source and product configuration.** KestrelHome, KestrelNotes, KestrelTorch and a lean product definition now exist in source form. Cooper camera/torch kernel and HAL integration patches are under source-level CI validation. No application or ROM build has yet been completed, and no hardware or installation test has passed. See [STATUS.md](STATUS.md), [docs/CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md) and [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
 ## Project layout
 
-- `device/`: device configuration and local source manifest.
+- `device/`: device configuration, local source manifest and Cooper hardware patches.
+- `platform/patches/`: MSM7K legacy camera HAL build patch.
 - `apps/KestrelHome/`: lightweight launcher with a dynamic app list.
 - `apps/KestrelNotes/`: offline notes scratchpad.
+- `apps/KestrelTorch/`: Cooper LED-flash device-node controller (requires the matching kernel/init patches).
 - `products/`: Kestrel Cooper product definition and package selection.
-- `docs/`: architecture, provenance, core app inventory, build and validation notes.
+- `docs/`: architecture, provenance, core app inventory, Cooper camera/torch findings, build and validation notes.
 - `scripts/`: non-destructive preflight and source audit helpers.
 
 ## Hardware target
