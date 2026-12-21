@@ -44,6 +44,7 @@ pass "Notes has local storage and no internet permission"
 grep -q 'android:sharedUserId="android.uid.system"' "$ROOT/apps/KestrelTorch/AndroidManifest.xml" || fail "KestrelTorch lacks system shared UID"
 grep -q 'LOCAL_CERTIFICATE := platform' "$ROOT/apps/KestrelTorch/Android.mk" || fail "KestrelTorch is not platform-signed"
 grep -q '/dev/ledflash' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch does not target the Cooper flash device"
+grep -q 'output.write(new byte\[\]' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch command is not newline-terminated for the legacy driver"
 grep -q 'copy_from_user' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "LED flash write hardening patch is missing"
 pass "KestrelTorch uses the Cooper character device with platform identity and a hardened driver patch"
 
