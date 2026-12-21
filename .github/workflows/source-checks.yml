@@ -12,6 +12,7 @@ jobs:
       - name: Check shell syntax
         run: |
           bash -n scripts/audit-kestrel-apps.sh
+          bash -n scripts/freeze-repo-manifest.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
