@@ -9,8 +9,8 @@ while keeping FLEN low. This avoids carrying a previous strobe-mode state
 into continuous illumination.
 
 ---
- drivers/media/video/msm/ledflash_cooper.c | 14 ++++++++++----
- 1 file changed, 10 insertions(+), 4 deletions(-)
+ drivers/media/video/msm/ledflash_cooper.c | 28 ++++++++++++++++++++---------
+ 1 file changed, 19 insertions(+), 9 deletions(-)
 
 diff --git a/drivers/media/video/msm/ledflash_cooper.c b/drivers/media/video/msm/ledflash_cooper.c
 index 0000000..0000000 100644
