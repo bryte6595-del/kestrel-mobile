@@ -51,7 +51,6 @@ lib/libomx_m4vdec_sharedlibrary.so
 lib/libomx_mp3dec_sharedlibrary.so
 lib/libomx_sharedlibrary.so
 lib/liboemcamera.so
-lib/libcamera.so
 lib/libmmjpeg.so
 lib/libmmipl.so
 lib/libs3cjpeg.so
@@ -96,6 +95,12 @@ lib/libgsl.so
 lib/egl/egl.cfg
 '
 
+# Keep the stock HAL as an optional reference for comparison only. Kestrel builds
+# the open MSM7K HAL, so do not install this file over the generated libcamera.so.
+REFERENCE_FILES='
+lib/libcamera.so
+'
+
 # Fail before copying anything if the supplied firmware is incomplete.
 for rel in $FILES; do
     if [ ! -f "$SYSTEM_DIR/$rel" ]; then
@@ -108,6 +113,15 @@ done
 for rel in $FILES; do
     mkdir -p "$PROP_DIR/$(dirname "$rel")"
     cp -p "$SYSTEM_DIR/$rel" "$PROP_DIR/$rel"
+done
+
+# Preserve optional stock HAL reference outside the installable copy list.
+for rel in $REFERENCE_FILES; do
+    if [ -f "$SYSTEM_DIR/$rel" ]; then
+        mkdir -p "$PROP_DIR/reference"
+        cp -p "$SYSTEM_DIR/$rel" "$PROP_DIR/reference/$(basename "$rel")"
+        echo "REFERENCE ONLY: /system/$rel"
+    fi
 done
 
 # Generate the proprietary copy rules consumed by device_cooper.mk.
@@ -128,4 +142,5 @@ COUNT=$(printf '%s\n' "$FILES" | awk 'NF { n++ } END { print n+0 }')
 
 echo "Extracted $COUNT stock files into: $PROP_DIR"
 echo "Generated vendor makefile: $MAKEFILE"
+echo "Optional stock camera HAL reference is not installed by the generated makefile."
 echo "No device was accessed and no firmware was flashed."
