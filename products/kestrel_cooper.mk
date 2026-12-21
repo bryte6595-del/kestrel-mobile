@@ -16,7 +16,8 @@ PRODUCT_PACKAGES += \
 # GNU Make has no "-=" variable assignment operator; use filter-out.
 PRODUCT_PACKAGES := $(filter-out \
     Browser Email ADWLauncher Launcher2 CMWallpapers CMStats \
-    CMUpdateNotify DSPManager QuickSearchBox Protips Pacman AndroidTerm Camera, \
+    CMUpdateNotify DSPManager QuickSearchBox Protips Pacman AndroidTerm \
+    Camera SamsungServiceMode toggleshutter, \
     $(PRODUCT_PACKAGES))
 
 # The audited upstream BoardConfig still selects USE_CAMERA_STUB=true.
