@@ -8,9 +8,19 @@
            remote="github"
            revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
 
-  <!-- Kernel source candidate for the Cooper camera/torch driver.
+  <!-- Pin the legacy camera service and Qualcomm MSM7K HAL used by patches. -->
+  <project name="CM-Archive/android_frameworks_base"
+           path="frameworks/base"
+           remote="github"
+           revision="aa02ad1445e33fd3c5c7dd7715d78c27f73f63fb" />
+  <project name="CM-Archive/android_hardware_msm7k"
+           path="hardware/msm7k"
+           remote="github"
+           revision="3010bea5857a9b31bdf367e079c6ff00ce137158" />
+
+  <!-- Kernel source candidate for Cooper camera/torch drivers.
        The product still uses the device-tree prebuilt kernel until a
-       patched kernel is built and its Wi-Fi/storage modules are verified. -->
+       patched kernel is built and its Wi-Fi/storage module ABI is verified. -->
   <project name="androidarmv6/android_kernel_samsung_msm7x27"
            path="kernel/samsung/msm7x27"
            remote="github"
