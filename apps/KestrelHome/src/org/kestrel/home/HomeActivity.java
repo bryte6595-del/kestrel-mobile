@@ -15,6 +15,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -166,7 +167,15 @@ public class HomeActivity extends Activity {
         Intent query = new Intent(Intent.ACTION_MAIN);
         query.addCategory(Intent.CATEGORY_LAUNCHER);
 
-        final List<ResolveInfo> apps = pm.queryIntentActivities(query, 0);
+        final List<ResolveInfo> discovered = pm.queryIntentActivities(query, 0);
+        final List<ResolveInfo> apps = new ArrayList<ResolveInfo>();
+        for (int i = 0; i < discovered.size(); i++) {
+            ResolveInfo candidate = discovered.get(i);
+            // The home screen is not a useful destination inside its own app drawer.
+            if (!getPackageName().equals(candidate.activityInfo.packageName)) {
+                apps.add(candidate);
+            }
+        }
         Collections.sort(apps, new ResolveInfo.DisplayNameComparator(pm));
 
         if (apps.size() == 0) {
