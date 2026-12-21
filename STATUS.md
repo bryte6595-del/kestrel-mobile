@@ -24,6 +24,7 @@ Last updated: 2026-12-21
 - [x] Offline stock-firmware blob extraction script added at `scripts/extract-stock-blobs-offline.sh`; it does not use ADB or touch the phone.
 - [x] Independent 2026 cooper hardware reference reviewed; BML/STL mapping and 8 MiB boot size corroborated, with warnings documented in [COOPER_REFERENCE_AUDIT.md](docs/COOPER_REFERENCE_AUDIT.md).
 - [x] Historical product registration verified against Gingerbread build-system source; direct target is `lunch kestrel_cooper-eng`.
+- [x] Full-source manifest lock generator added at `scripts/freeze-repo-manifest.sh`; it will generate and validate immutable revisions after the full Android tree is synced.
 - [x] Offline extractor curated to avoid copying generic framework libraries and a duplicate OMX module.
 - [x] GitHub Actions source-check workflow added.
 - [x] CI run `ccc5b345` passed shell syntax checks, the Kestrel app/product static audit, GNU Make product-filter parsing, and a synthetic offline-extractor test. This validates source structure only, not Android compilation or device behavior.
@@ -53,6 +54,7 @@ Last updated: 2026-12-21
 - [x] GitHub Actions source-check workflow completed successfully (latest full pass: `96ca9cd`).
 - [ ] Actual physical partition map and usable system partition capacity.
 - [ ] Complete device-tree dependency and source-history audit.
+- [ ] Sync the full Gingerbread source tree and generate `manifests/gingerbread-lock.xml`; platform manifest still references moving project branches until this is done.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
 - [ ] Proprietary blob extraction from a matching stock firmware image.
 - [x] Run `scripts/audit-kestrel-apps.sh` in CI against the checked-out Kestrel repository.
