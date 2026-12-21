@@ -21,7 +21,7 @@ jobs:
           work="$(mktemp -d)"
           script="$PWD/scripts/extract-stock-blobs-offline.sh"
           mkdir -p "$work/system"
-          python3 "$script" "$work/system" <<'PY'
+          python3 - "$script" "$work/system" <<'PY'
           import pathlib, sys
           script = pathlib.Path(sys.argv[1]).read_text()
           system = pathlib.Path(sys.argv[2])
