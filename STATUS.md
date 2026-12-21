@@ -8,7 +8,7 @@ Last updated: 2026-12-21
 - [x] Initial source provenance, architecture, build plan, release gates and non-destructive audit scripts added.
 - [x] KestrelHome launcher source added with Android 2.3-era intents, a dynamic app drawer, foreground-only clock refresh and direct Notes/Torch shortcuts.
 - [x] KestrelNotes offline notes app added; local SharedPreferences only, no network permission.
-- [x] KestrelTorch API 10 system app added; platform-signed, system UID, and writes the Cooper /dev/ledflash control node.
+- [x] KestrelTorch API 10 system app added; platform-signed, system UID, and writes newline-terminated control commands to the Cooper /dev/ledflash node so the original atoi()-based driver stops at the second byte.
 - [x] Lean Cooper product definition includes KestrelHome, KestrelNotes and KestrelTorch; removes the duplicate generic Torch app and unvalidated camera app/features.
 - [x] Cooper LED-flash kernel hardening patch added; it copies the userspace command with copy_from_user, accepts only 0/1, resets both GPIOs, waits 1 ms, then enables continuous mode with FLEN low.
 - [x] Cooper init permission patch added for root:system 0660 on /dev/ledflash.
