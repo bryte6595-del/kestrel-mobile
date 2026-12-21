@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] media: msm: cooper: safely copy ledflash writes from userspace
+
+The Cooper ledflash character driver passed a userspace pointer directly to
+its private atoi() helper. Copy the small control value into kernel memory
+and accept only the documented ASCII on/off values.
+
+---
+ drivers/media/video/msm/ledflash_cooper.c | 28 ++++++++++++++--------------
+ 1 file changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/drivers/media/video/msm/ledflash_cooper.c b/drivers/media/video/msm/ledflash_cooper.c
+index 0000000..0000000 100644
+--- a/drivers/media/video/msm/ledflash_cooper.c
++++ b/drivers/media/video/msm/ledflash_cooper.c
+@@ -44,19 +44,6 @@ static int ledflash_major = 230, ledflash_minor = 0;
+ struct class *ledflash_class;
+ 
+-static int atoi(const char *name) {
+-        int val = 0;
+-
+-        for (;; name++) {
+-                switch (*name) {
+-                case '0' ... '9':
+-                        val = 10*val+(*name-'0');
+-                        break;
+-                default:
+-                        return val;
+-                }
+-        }
+-}
+-
+ static int ledflash_open(struct inode *inode, struct file *file) {
+ 	/* Do nothing */
+ 	return 0;
+@@ -78,14 +65,29 @@ static ssize_t ledflash_read(struct file *flip, char __user *buf, size_t count,
+ }
+ 
+ static ssize_t ledflash_write(struct file *flip, const char __user *buf, size_t count, loff_t *offp) {
+-	int value = atoi(buf);
+-	if(value) {
++	char value[3] = { 0, 0, 0 };
++
++	if (count == 0)
++		return 0;
++	if (count > 2)
++		return -EINVAL;
++	if (copy_from_user(value, buf, count))
++		return -EFAULT;
++
++	if (value[0] == '1' &&
++	    (count == 1 || (count == 2 && value[1] == '\n'))) {
+ 		gpio_set_value(CAM_FLASH_ENSET, 1);
+-	} else {
++	} else if (value[0] == '0' &&
++	           (count == 1 || (count == 2 && value[1] == '\n'))) {
+ 		gpio_set_value(CAM_FLASH_ENSET, 0);
+ 		gpio_set_value(CAM_FLASH_FLEN, 0);
++	} else {
++		return -EINVAL;
+ 	}
+ 	return count;
+ }
+ 
+ static const struct file_operations ledflash_fops = {
