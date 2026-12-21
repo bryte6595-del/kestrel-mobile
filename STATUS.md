@@ -16,6 +16,7 @@ Last updated: 2026-12-21
 - [x] Core Gingerbread application source inventory completed in [CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md).
 - [x] KestrelNotes offline notes application source added (local SharedPreferences, no network permission).
 - [x] KestrelHome updated with dynamic app drawer and minute-level clock refresh while foregrounded.
+- [x] KestrelHome now exposes a direct Notes shortcut; Settings remains accessible through the app drawer.
 - [x] Kestrel Cooper product definition added, including lean package exclusions and Kestrel app inclusion.
 - [x] Local manifest pins the candidate device tree and Kestrel source snapshot to immutable commits.
 - [x] Static Kestrel app/product integration audit script added at `scripts/audit-kestrel-apps.sh`.
@@ -24,7 +25,8 @@ Last updated: 2026-12-21
 - [x] Independent 2026 cooper hardware reference reviewed; BML/STL mapping and 8 MiB boot size corroborated, with warnings documented in [COOPER_REFERENCE_AUDIT.md](docs/COOPER_REFERENCE_AUDIT.md).
 - [x] Historical product registration verified against Gingerbread build-system source; direct target is `lunch kestrel_cooper-eng`.
 - [x] Offline extractor curated to avoid copying generic framework libraries and a duplicate OMX module.
-- [x] GitHub Actions source-check workflow added; no completed workflow run has yet been observed.
+- [x] GitHub Actions source-check workflow added.
+- [x] First CI run passed shell syntax checks, the Kestrel app/product static audit and a synthetic offline-extractor test (run 6, commit `e86cd89`). A later launcher shortcut change is awaiting its own CI run.
 - [x] Historical Gingerbread build-host requirements researched and recorded in [BUILD_ENVIRONMENT.md](docs/BUILD_ENVIRONMENT.md).
 
 ## Firmware research result
@@ -53,7 +55,8 @@ Last updated: 2026-12-21
 - [ ] Complete device-tree dependency and source-history audit.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
 - [ ] Proprietary blob extraction from a matching stock firmware image.
-- [ ] Run `scripts/audit-kestrel-apps.sh` against a checked-out source tree.
+- [x] Run `scripts/audit-kestrel-apps.sh` in CI against the checked-out Kestrel repository.
+- [ ] Re-run the CI checks after the latest direct Notes shortcut change and review the result.
 - [ ] Run offline blob extraction against a verified stock GT-S5830 system image; verify checksums and required library compatibility.
 - [ ] Compile KestrelHome and KestrelNotes in the Gingerbread build system.
 - [ ] Provision a suitable 64-bit legacy build host (the recorded Dell E6510 has only 4 GB RAM and is unsuitable for a full ROM build).
