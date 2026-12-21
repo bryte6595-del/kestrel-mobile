@@ -18,6 +18,7 @@ The historical platform manifest already declares projects for these application
 | Gallery | `packages/apps/Gallery` | Keep |
 | Sound recorder | `packages/apps/SoundRecorder` | Keep |
 | FM radio | `packages/apps/FM` | Keep, subject to radio HAL validation |
+| Torch | KestrelTorch | Add a small system app using the Cooper /dev/ledflash interface; kernel/init patches and physical LED validation required |
 | Camera | `packages/apps/Camera` | Keep only if camera HAL works |
 | Settings | `packages/apps/Settings` | Keep, simplify exposed options later |
 | Bluetooth | `packages/apps/Bluetooth` | Keep |
@@ -33,7 +34,7 @@ This is a source-manifest inventory, not proof that every app compiles, fits the
 
 ## Missing Kestrel-specific application
 
-A lightweight Notes app is not listed among the platform manifest's standard application projects. Kestrel should provide a small native notes app with local-only storage and no account, network or background service requirement.
+A lightweight Notes app is not listed among the platform manifest's standard application projects. Kestrel provides a small native notes app with local-only storage and no account, network or background service requirement. The historical device tree includes a generic Torch app and a Cooper-specific ledflash node; Kestrel replaces the generic app with KestrelTorch, but the physical LED still requires kernel and hardware testing.
 
 ## Default app policy
 
