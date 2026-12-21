@@ -13,6 +13,7 @@ diff --git a/libcamera/Android.mk b/libcamera/Android.mk
 index 0000000..0000000 100644
 --- a/libcamera/Android.mk
 +++ b/libcamera/Android.mk
-@@ -1,1 +1,1 @@
+@@ -1,2 +1,2 @@
 -BUILD_OLD_LIBCAMERA:=
 +BUILD_OLD_LIBCAMERA:=true
+ ifeq ($(BUILD_OLD_LIBCAMERA),true)
