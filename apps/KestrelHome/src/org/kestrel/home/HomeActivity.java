@@ -32,11 +32,11 @@ public class HomeActivity extends Activity {
     private static final int CONTACTS = 1;
     private static final int MESSAGES = 2;
     private static final int ALARMS = 3;
-    private static final int SETTINGS = 4;
+    private static final int NOTES = 4;
     private static final int APPS = 5;
 
     private final String[] labels = {
-        "Phone", "Contacts", "Messages", "Alarms", "Settings", "All apps"
+        "Phone", "Contacts", "Messages", "Alarms", "Notes", "All apps"
     };
 
     private final Runnable clockTick = new Runnable() {
@@ -131,8 +131,10 @@ public class HomeActivity extends Activity {
             case ALARMS:
                 intent = new Intent("android.intent.action.SHOW_ALARMS");
                 break;
-            case SETTINGS:
-                intent = new Intent(android.provider.Settings.ACTION_SETTINGS);
+            case NOTES:
+                intent = new Intent();
+                intent.setClassName("org.kestrel.notes",
+                                    "org.kestrel.notes.NotesActivity");
                 break;
             default:
                 return null;
