@@ -19,8 +19,9 @@ jobs:
         run: |
           set -eu
           work="$(mktemp -d)"
+          script="$PWD/scripts/extract-stock-blobs-offline.sh"
           mkdir -p "$work/system"
-          python3 - "$PWD/scripts/extract-stock-blobs-offline.sh" "$work/system" <<'PY'
+          python3 "$script" "$work/system" <<'PY'
           import pathlib, sys
           script = pathlib.Path(sys.argv[1]).read_text()
           system = pathlib.Path(sys.argv[2])
@@ -33,7 +34,7 @@ jobs:
           PY
           (
             cd "$work"
-            sh "$OLDPWD/scripts/extract-stock-blobs-offline.sh" "$work/system"
+            sh "$script" "$work/system"
             test -s vendor/samsung/cooper/cooper-vendor-blobs.mk
             grep -q 'proprietary/lib/libril.so:system/lib/libril.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
             ! grep -q 'libcameraservice.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
