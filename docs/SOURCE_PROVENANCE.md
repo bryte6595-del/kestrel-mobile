@@ -83,3 +83,20 @@ These commit messages are useful evidence that the tree evolved to address real 
 ### Reproducibility decision
 
 The local cooper manifest fragment now pins the device-tree project to the immutable commit above instead of a moving branch name. The platform manifest commit is recorded here for provenance; the full platform manifest and all child project revisions still need to be frozen into a generated lock report before a release build.
+
+## Kestrel application and product integration
+
+The Kestrel source repository is pinned as a second project in `device/manifests/cooper.xml`:
+- Repository: `bryte6595-del/kestrel-mobile`
+- Checkout path: `vendor/kestrel`
+- Pinned source commit: `97c7704572b92ebd70f9cf8bbf144baaa4de8386`
+
+This snapshot contains:
+- `apps/KestrelHome`: Android 2.3/API 10 launcher source with a dynamic app list and a foreground-only clock refresh.
+- `apps/KestrelNotes`: offline notes scratchpad using app-private SharedPreferences; it requests no network permission.
+- `products/kestrel_cooper.mk`: product definition inheriting the candidate cooper device configuration, adding KestrelHome and KestrelNotes, and excluding selected nonessential applications.
+- `products/AndroidProducts.mk`: product registration.
+
+The Gingerbread platform manifest lists source projects for Phone, Contacts, Mms, DeskClock, Calendar, Calculator, FileManager, Music, Gallery, SoundRecorder, FM, Camera, Bluetooth and Settings. Kestrel's app inventory and inclusion policy are in `docs/CORE_APP_INVENTORY.md`.
+
+These are source-level integrations only. The apps have not yet been compiled, the product makefile has not been exercised by the historical build system, and no ROM image has been generated. The product configuration inherits the candidate device tree, including its unresolved camera and partition configuration anomalies. Do not treat this as a validated product build.
