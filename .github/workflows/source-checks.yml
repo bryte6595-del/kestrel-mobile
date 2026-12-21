@@ -13,6 +13,7 @@ jobs:
         run: |
           bash -n scripts/audit-kestrel-apps.sh
           bash -n scripts/audit-cooper-hardware.sh
+          bash -n scripts/apply-cooper-patches.sh
           bash -n scripts/freeze-repo-manifest.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
@@ -43,6 +44,15 @@ jobs:
           path: third_party/gingerbread-frameworks
       - name: Audit Cooper camera/torch stack and patch applicability
         run: bash scripts/audit-cooper-hardware.sh third_party/cooper-kernel third_party/cooper-device third_party/msm7k-hardware third_party/gingerbread-frameworks
+      - name: Test idempotent patch orchestration
+        run: |
+          mkdir -p /tmp/kestrel-android-tree/device/samsung /tmp/kestrel-android-tree/kernel/samsung /tmp/kestrel-android-tree/hardware /tmp/kestrel-android-tree/frameworks
+          ln -s "$PWD/third_party/cooper-device" /tmp/kestrel-android-tree/device/samsung/cooper
+          ln -s "$PWD/third_party/cooper-kernel" /tmp/kestrel-android-tree/kernel/samsung/msm7x27
+          ln -s "$PWD/third_party/msm7k-hardware" /tmp/kestrel-android-tree/hardware/msm7k
+          ln -s "$PWD/third_party/gingerbread-frameworks" /tmp/kestrel-android-tree/frameworks/base
+          bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree
+          bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree --check
       - name: Parse and test product Makefile filtering
         run: |
           cat > /tmp/kestrel-product-test.mk <<'MAKE'
