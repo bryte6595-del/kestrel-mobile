@@ -3,13 +3,13 @@
 # This script never uses adb and never accesses the connected/running phone.
 set -eu
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
-    echo "Usage: $0 <extracted-stock-system-directory> [vendor-output-directory]" >&2
+if [ "$#" -ne 1 ]; then
+    echo "Usage: $0 <extracted-stock-system-directory>" >&2
     exit 2
 fi
 
 SYSTEM_DIR=$(CDPATH= cd -- "$1" && pwd)
-OUT_DIR=${2:-vendor/samsung/cooper}
+OUT_DIR=vendor/samsung/cooper
 mkdir -p "$OUT_DIR"
 OUT_DIR=$(CDPATH= cd -- "$OUT_DIR" && pwd)
 PROP_DIR="$OUT_DIR/proprietary"
