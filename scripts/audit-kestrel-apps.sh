@@ -26,6 +26,8 @@ pass "both apps declare Android API 10 minimum"
 grep -q 'android.intent.category.HOME' "$ROOT/apps/KestrelHome/AndroidManifest.xml" || fail "KestrelHome is not registered as HOME"
 grep -q 'android.intent.category.LAUNCHER' "$ROOT/apps/KestrelNotes/AndroidManifest.xml" || fail "KestrelNotes is not registered in app launcher"
 pass "launcher intent filters are present"
+grep -q 'org.kestrel.notes.NotesActivity' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher does not expose the Notes shortcut"
+pass "Kestrel Notes is directly reachable from the home screen"
 
 if grep -Rqi 'android.permission.INTERNET' "$ROOT/apps/KestrelNotes/AndroidManifest.xml"; then
   fail "KestrelNotes unexpectedly requests internet permission"
