@@ -20,7 +20,7 @@ jobs:
         run: |
           cat > /tmp/kestrel-product-test.mk <<'MAKE'
           define inherit-product
-          $(eval PRODUCT_PACKAGES += Browser Camera Phone)
+          $(eval PRODUCT_PACKAGES += Browser Camera Phone SamsungServiceMode toggleshutter)
           $(eval PRODUCT_COPY_FILES += frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml)
           $(eval PRODUCT_COPY_FILES += frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml)
           $(eval PRODUCT_COPY_FILES += keep.conf:system/etc/keep.conf)
@@ -34,7 +34,7 @@ jobs:
           cat /tmp/kestrel-product-test.out
           grep -Eq 'PACKAGES=.*Phone.*KestrelHome.*KestrelNotes' /tmp/kestrel-product-test.out
           grep -q 'keep.conf:system/etc/keep.conf' /tmp/kestrel-product-test.out
-          ! grep -Eq '(^|[[:space:]])Camera([[:space:]]|$)' /tmp/kestrel-product-test.out
+          ! grep -Eq '(^|[[:space:]])(Camera|SamsungServiceMode|toggleshutter)([[:space:]]|$)' /tmp/kestrel-product-test.out
       - name: Test offline blob extractor with synthetic files
         run: |
           set -eu
