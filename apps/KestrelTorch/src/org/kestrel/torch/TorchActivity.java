@@ -17,7 +17,7 @@ import java.io.IOException;
  * Minimal Cooper flashlight front-end.
  *
  * The kernel driver exposes /dev/ledflash. Its audited write interface is
- * ASCII '1\\n' to enable and ASCII '0\\n' to disable. The newline also
+ * ASCII '1\n' to enable and ASCII '0\n' to disable. The newline also
  * terminates input for the original, unpatched Cooper driver's atoi().
  * The app is platform-signed
  * and uses android.uid.system; init must grant root:system 0660 on the node.
@@ -91,7 +91,7 @@ public final class TorchActivity extends Activity {
         FileOutputStream output = null;
         try {
             output = new FileOutputStream(DEVICE);
-            output.write(new byte[] { (byte) (turnOn ? '1' : '0'), (byte) '\\n' });
+            output.write(new byte[] { (byte) (turnOn ? '1' : '0'), (byte) '\n' });
             output.flush();
             enabled = turnOn;
             status.setText(enabled ? "Torch is on" : "Torch is off");
