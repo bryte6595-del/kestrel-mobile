@@ -2,7 +2,16 @@
 
 The candidate platform manifest is an archive of a Gingerbread-era CyanogenMod source tree. Its default project revision is the branch name `gingerbread`, and several individual projects explicitly override that with moving names such as `master`. Pinning only the manifest repository commit does not freeze the revisions of every Android source project.
 
-The local Kestrel manifest pins the cooper device tree and Kestrel's own product/app repository to immutable commits. The full Android platform checkout is **not yet fully locked**.
+The local Cooper manifest now pins:
+- the Cooper GT-S5830 device tree;
+- a Cooper 2.6.35.7 kernel-source candidate;
+- the Gingerbread frameworks/base camera service;
+- the MSM7K legacy Qualcomm camera HAL source;
+- Kestrel's product and app repository.
+
+The kernel is explicitly a candidate. The product still selects the device-tree prebuilt kernel until the source kernel is built and its proprietary Wi-Fi/storage module ABI is verified. The source patches must be applied with `scripts/apply-cooper-patches.sh`; that script verifies exact source revisions and is safe to run repeatedly.
+
+The full Android platform checkout is **not yet fully locked**.
 
 ## Lock generation
 
