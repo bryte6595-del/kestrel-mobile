@@ -28,3 +28,11 @@ PRODUCT_PACKAGES -= \
     AndroidTerm
 
 # Do not add Google Apps or cloud-dependent packages.
+
+# The audited upstream BoardConfig still selects USE_CAMERA_STUB=true.
+# Do not advertise autofocus/flash camera features or ship the Camera app
+# until a real cooper camera HAL has been integrated and tested.
+PRODUCT_PACKAGES -= Camera
+PRODUCT_COPY_FILES -= \
+    frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml \
+    frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml
