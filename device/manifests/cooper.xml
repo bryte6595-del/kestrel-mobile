@@ -8,9 +8,17 @@
            remote="github"
            revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
 
-  <!-- Kestrel applications and product definitions. -->
+  <!-- Kernel source candidate for the Cooper camera/torch driver.
+       The product still uses the device-tree prebuilt kernel until a
+       patched kernel is built and its Wi-Fi/storage modules are verified. -->
+  <project name="androidarmv6/android_kernel_samsung_msm7x27"
+           path="kernel/samsung/msm7x27"
+           remote="github"
+           revision="e1efa8d7e72b8d980f94eff9c6e0376ac6178772" />
+
+  <!-- Kestrel applications, patches and product definitions. -->
   <project name="bryte6595-del/kestrel-mobile"
            path="vendor/kestrel"
            remote="github"
-           revision="406e5f060dd76c74fb78be2a51f202240e946afd" />
+           revision="05971f9ec888d7cafb0646dd16e387e64a3dfda3" />
 </manifest>
