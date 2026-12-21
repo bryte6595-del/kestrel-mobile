@@ -48,9 +48,11 @@ source route, not yet a successful build or proof of camera capture.
 
 The independent Cooper device tree's historical extraction script also lists
 liboemcamera.so, libarccamera.so, libseccamera.so, libseccameraadaptor.so and
-libcamera.so as device vendor payloads. Kestrel's offline stock extractor now
-includes libcamera.so as a candidate camera HAL blob while continuing to
-exclude framework-owned libcamera_client.so and libcameraservice.so. The
+libcamera.so as device vendor payloads. Kestrel's offline stock extractor preserves libcamera.so as an optional
+reference-only artifact for ABI comparison. It is deliberately not emitted as
+a product copy rule because Kestrel's selected source build also produces
+libcamera.so; installing both would create a collision. Framework-owned
+libcamera_client.so and libcameraservice.so remain excluded. The
 extractor still must be run against an exact-model, checksum-verified stock
 firmware image; the current CyanogenMod installation is not used as a source.
 
