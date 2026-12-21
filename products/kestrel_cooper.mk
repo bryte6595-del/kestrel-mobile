@@ -13,19 +13,19 @@ PRODUCT_PACKAGES += \
     KestrelNotes
 
 # Keep the default image lean. Core phone utilities remain in the platform.
-PRODUCT_PACKAGES -= \
-    Browser \
-    Email \
-    ADWLauncher \
-    Launcher2 \
-    CMWallpapers \
-    CMStats \
-    CMUpdateNotify \
-    DSPManager \
-    QuickSearchBox \
-    Protips \
-    Pacman \
-    AndroidTerm
+# GNU Make has no "-=" variable assignment operator; use filter-out.
+PRODUCT_PACKAGES := $(filter-out \
+    Browser Email ADWLauncher Launcher2 CMWallpapers CMStats \
+    CMUpdateNotify DSPManager QuickSearchBox Protips Pacman AndroidTerm Camera, \
+    $(PRODUCT_PACKAGES))
+
+# The audited upstream BoardConfig still selects USE_CAMERA_STUB=true.
+# Do not advertise autofocus/flash camera features until a real cooper
+# camera HAL has been integrated and tested.
+PRODUCT_COPY_FILES := $(filter-out \
+    frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml \
+    frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml, \
+    $(PRODUCT_COPY_FILES))
 
 # Do not add Google Apps or cloud-dependent packages.
 
