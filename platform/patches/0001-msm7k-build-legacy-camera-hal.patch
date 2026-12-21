@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] msm7k: build the legacy Qualcomm camera HAL
+
+The Gingerbread libcameraservice compatibility path expects libcamera.
+Build the old MSM7K Qualcomm HAL, which loads the device's liboemcamera.so
+and exposes HAL_openCameraHardware.
+
+---
+ libcamera/Android.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libcamera/Android.mk b/libcamera/Android.mk
+index 0000000..0000000 100644
+--- a/libcamera/Android.mk
++++ b/libcamera/Android.mk
+@@ -1,1 +1,1 @@
+-BUILD_OLD_LIBCAMERA:=
++BUILD_OLD_LIBCAMERA:=true
