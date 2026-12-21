@@ -31,7 +31,8 @@ grep -q 'android.intent.category.HOME' "$ROOT/apps/KestrelHome/AndroidManifest.x
 grep -q 'android.intent.category.LAUNCHER' "$ROOT/apps/KestrelNotes/AndroidManifest.xml" || fail "KestrelNotes is not registered in app launcher"
 grep -q 'android.intent.category.LAUNCHER' "$ROOT/apps/KestrelTorch/AndroidManifest.xml" || fail "KestrelTorch is not registered in app launcher"
 grep -q 'org.kestrel.notes.NotesActivity' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher does not expose the Notes shortcut"
-pass "launcher and utility intent filters are present"
+grep -q 'org.kestrel.torch.TorchActivity' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher does not expose the Torch shortcut"
+pass "launcher exposes direct Notes and Torch shortcuts"
 
 if grep -Rqi 'android.permission.INTERNET' "$ROOT/apps/KestrelNotes/AndroidManifest.xml"; then
   fail "KestrelNotes unexpectedly requests internet permission"
