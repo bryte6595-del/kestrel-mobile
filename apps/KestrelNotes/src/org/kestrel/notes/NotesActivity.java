@@ -21,7 +21,6 @@ public class NotesActivity extends Activity {
     private static final String BODY = "body";
     private EditText editor;
     private TextView status;
-    private boolean changed;
 
     @Override
     public void onCreate(Bundle state) {
@@ -87,7 +86,6 @@ public class NotesActivity extends Activity {
 
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         editor.setText(prefs.getString(BODY, ""));
-        changed = false;
     }
 
     @Override
@@ -103,7 +101,6 @@ public class NotesActivity extends Activity {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit();
         prefs.putString(BODY, body);
         if (prefs.commit()) {
-            changed = false;
             if (status != null) status.setText("Saved locally");
         } else {
             if (status != null) status.setText("Save failed");
