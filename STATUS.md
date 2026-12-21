@@ -19,6 +19,8 @@ Last updated: 2026-12-21
 - [x] Kestrel Cooper product definition added, including lean package exclusions and Kestrel app inclusion.
 - [x] Local manifest pins the candidate device tree and Kestrel source snapshot to immutable commits.
 - [x] Static Kestrel app/product integration audit script added at `scripts/audit-kestrel-apps.sh`.
+- [x] Historical Gingerbread product discovery logic inspected; Kestrel product registration path verified at source level and documented in [PRODUCT_DISCOVERY.md](docs/PRODUCT_DISCOVERY.md).
+- [x] Offline stock-firmware blob extraction script added at `scripts/extract-stock-blobs-offline.sh`; it does not use ADB or touch the phone.
 - [x] Historical Gingerbread build-host requirements researched and recorded in [BUILD_ENVIRONMENT.md](docs/BUILD_ENVIRONMENT.md).
 
 ## Firmware research result
@@ -46,6 +48,7 @@ Last updated: 2026-12-21
 - [ ] Kernel and recovery-kernel provenance and compatibility.
 - [ ] Proprietary blob extraction from a matching stock firmware image.
 - [ ] Run `scripts/audit-kestrel-apps.sh` against a checked-out source tree.
+- [ ] Run offline blob extraction against a verified stock GT-S5830 system image; verify checksums and required library compatibility.
 - [ ] Compile KestrelHome and KestrelNotes in the Gingerbread build system.
 - [ ] Provision a suitable 64-bit legacy build host (the recorded Dell E6510 has only 4 GB RAM and is unsuitable for a full ROM build).
 - [ ] Reproducible clean ROM build in a pinned legacy build environment.
@@ -57,4 +60,4 @@ Last updated: 2026-12-21
 
 ## Current decision
 
-**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates. Static device-tree review found unresolved camera, partition-size and configuration anomalies. Keep the tree as a reference until these are reconciled. Kestrel now has a source-level app inventory, a native offline Notes app, a dynamic launcher app list and a product makefile. These additions are not yet compiled or integrated into a built image. The full ROM build must run on a separate suitable host: historical Android requirements call for 64-bit Linux, JDK 6, Python 2.6–2.7, GNU Make 3.81–3.82, substantial disk space and around 16 GB RAM/swap for a VM. The recorded E6510 has 4 GB RAM and is not an appropriate full-build machine. Continue source and firmware analysis without touching the phone's current installation.
+**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates. Static device-tree review found unresolved camera, partition-size and configuration anomalies. Keep the tree as a reference until these are reconciled. Kestrel now has a source-level app inventory, a native offline Notes app, a dynamic launcher app list and a product makefile. These additions are not yet compiled or integrated into a built image. The full ROM build must run on a separate suitable host: historical Android requirements call for 64-bit Linux, JDK 6, Python 2.6–2.7, GNU Make 3.81–3.82, substantial disk space and around 16 GB RAM/swap for a VM. The recorded E6510 has 4 GB RAM and is not an appropriate full-build machine. The product makefile is within the historical Gingerbread build system's automatic `vendor/*/AndroidProducts.mk` discovery path. The documented direct build selection is `lunch kestrel_cooper-eng`; this has not yet been tested in a complete synced tree. An offline stock-firmware extractor now replaces the upstream ADB-based extraction method, but it remains unrun until a verified stock system image is available. Continue development without touching the phone's current installation.
