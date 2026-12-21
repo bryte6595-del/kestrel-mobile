@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] cooper: grant system torch app access to ledflash device
+
+The platform-signed KestrelTorch app runs as android.uid.system. Keep the
+device owned by root:system and explicitly grant group read/write access.
+
+---
+ init.gt-s5830.rc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/init.gt-s5830.rc b/init.gt-s5830.rc
+index 0000000..0000000 100644
+--- a/init.gt-s5830.rc
++++ b/init.gt-s5830.rc
+@@ -122,6 +122,7 @@ on boot
+     chown root system /dev/ledflash
++    chmod 0660 /dev/ledflash
+     chown fm_radio fm_radio /dev/radio0
