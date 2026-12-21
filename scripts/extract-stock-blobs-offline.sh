@@ -51,6 +51,7 @@ lib/libomx_m4vdec_sharedlibrary.so
 lib/libomx_mp3dec_sharedlibrary.so
 lib/libomx_sharedlibrary.so
 lib/liboemcamera.so
+lib/libcamera.so
 lib/libmmjpeg.so
 lib/libmmipl.so
 lib/libs3cjpeg.so
