@@ -50,7 +50,7 @@ grep -q 'KestrelNotes' "$ROOT/products/kestrel_cooper.mk" || fail "product does 
 grep -q 'KestrelTorch' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelTorch"
 grep -q 'device/samsung/cooper/device_cooper.mk' "$ROOT/products/kestrel_cooper.mk" || fail "product does not inherit cooper device configuration"
 grep -q 'PRODUCT_PACKAGES := $(filter-out' "$ROOT/products/kestrel_cooper.mk" || fail "product package exclusions do not use valid GNU Make filter-out"
-grep -q 'Camera Torch,' "$ROOT/products/kestrel_cooper.mk" || fail "unvalidated camera and old Torch apps are not excluded"
+grep -q 'Camera Torch SamsungServiceMode toggleshutter' "$ROOT/products/kestrel_cooper.mk" || fail "unvalidated camera and old Torch apps are not excluded"
 grep -q 'PRODUCT_COPY_FILES := $(filter-out' "$ROOT/products/kestrel_cooper.mk" || fail "camera feature declarations are not filtered"
 pass "product includes KestrelTorch while keeping unverified camera stack gated"
 
