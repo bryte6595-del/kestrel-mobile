@@ -33,10 +33,11 @@ public class HomeActivity extends Activity {
     private static final int MESSAGES = 2;
     private static final int ALARMS = 3;
     private static final int NOTES = 4;
-    private static final int APPS = 5;
+    private static final int TORCH = 5;
+    private static final int APPS = 6;
 
     private final String[] labels = {
-        "Phone", "Contacts", "Messages", "Alarms", "Notes", "All apps"
+        "Phone", "Contacts", "Messages", "Alarms", "Notes", "Torch", "All apps"
     };
 
     private final Runnable clockTick = new Runnable() {
@@ -135,6 +136,11 @@ public class HomeActivity extends Activity {
                 intent = new Intent();
                 intent.setClassName("org.kestrel.notes",
                                     "org.kestrel.notes.NotesActivity");
+                break;
+            case TORCH:
+                intent = new Intent();
+                intent.setClassName("org.kestrel.torch",
+                                    "org.kestrel.torch.TorchActivity");
                 break;
             default:
                 return null;
