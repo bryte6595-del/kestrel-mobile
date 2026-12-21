@@ -21,11 +21,16 @@ Last updated: 2026-12-21
 - [x] Static Kestrel app/product integration audit script added at `scripts/audit-kestrel-apps.sh`.
 - [x] Historical Gingerbread product discovery logic inspected; Kestrel product registration path verified at source level and documented in [PRODUCT_DISCOVERY.md](docs/PRODUCT_DISCOVERY.md).
 - [x] Offline stock-firmware blob extraction script added at `scripts/extract-stock-blobs-offline.sh`; it does not use ADB or touch the phone.
+- [x] Independent 2026 cooper hardware reference reviewed; BML/STL mapping and 8 MiB boot size corroborated, with warnings documented in [COOPER_REFERENCE_AUDIT.md](docs/COOPER_REFERENCE_AUDIT.md).
+- [x] Historical product registration verified against Gingerbread build-system source; direct target is `lunch kestrel_cooper-eng`.
+- [x] Offline extractor curated to avoid copying generic framework libraries and a duplicate OMX module.
+- [x] GitHub Actions source-check workflow added; no completed workflow run has yet been observed.
 - [x] Historical Gingerbread build-host requirements researched and recorded in [BUILD_ENVIRONMENT.md](docs/BUILD_ENVIRONMENT.md).
 
 ## Firmware research result
 
-- First candidate: Kenya/Africa GT-S5830 S5830JVKP2, Android 2.3.3, 138.5 MB, reported MD5 `39a8f927950567e5ac03ff9911e98570`.
+- First candidate: Kenya/AFR GT-S5830 S5830JVKP2, Android 2.3.3, 138.5 MB, reported MD5 `39a8f927950567e5ac03ff9911e98570`.
+- Nigeria/ECT listings identify the same PDA/CSC build family (S5830JVKP2 / S5830OJVKP1); this is not a separate firmware version.
 - Alternative: unbranded GT-S5830 S5830DDKQ8, Android 2.3.6, listed by LukTech.
 - These are download-page findings only. Neither archive has yet been downloaded, checksum-verified or inspected.
 
@@ -37,12 +42,13 @@ Last updated: 2026-12-21
 - Candidate board config also sets a 2 GiB userdata image size, which is not physical-partition evidence and is flagged as suspicious.
 - Candidate board config enables a camera stub despite camera feature declarations in the product makefile; camera functionality is not established.
 - Product makefile contains stale “sapphire hardware” comments, duplicate FM package declaration and conflicting repeated JPEG memory property values.
-- Candidate recovery fstab maps system/data/cache to STL12/STL13/STL14 and boot/recovery to BML devices.
-- Historical blob extraction script pulls from a running phone's `/system`; Kestrel will not use the current CyanogenMod installation as its source of truth.
+- Candidate recovery fstab maps system/data/cache to STL12/STL13/STL14 and boot/recovery to BML devices. A separate 2026 cooper port independently corroborates these device names and the 8 MiB boot partition, but does not verify system/data/cache byte capacities.
+- Historical blob extraction script pulls from a running phone's `/system`; Kestrel will not use the current CyanogenMod installation as its source of truth. Kestrel's replacement extractor operates on an offline stock `/system` directory and excludes framework-owned libraries, but it has not yet been run.
 
 ## Not yet verified
 
 - [ ] Stock firmware binary downloaded and checksum-verified.
+- [ ] GitHub Actions source-check workflow run completed and reviewed.
 - [ ] Actual physical partition map and usable system partition capacity.
 - [ ] Complete device-tree dependency and source-history audit.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
