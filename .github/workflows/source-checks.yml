@@ -29,8 +29,20 @@ jobs:
           repository: LineageOS/android_device_samsung_cooper
           ref: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
           path: third_party/cooper-device
-      - name: Audit Cooper hardware sources and patch applicability
-        run: bash scripts/audit-cooper-hardware.sh third_party/cooper-kernel third_party/cooper-device
+      - name: Checkout pinned MSM7K hardware HAL
+        uses: actions/checkout@v4
+        with:
+          repository: CM-Archive/android_hardware_msm7k
+          ref: 3010bea5857a9b31bdf367e079c6ff00ce137158
+          path: third_party/msm7k-hardware
+      - name: Checkout pinned Gingerbread camera framework
+        uses: actions/checkout@v4
+        with:
+          repository: CM-Archive/android_frameworks_base
+          ref: aa02ad1445e33fd3c5c7dd7715d78c27f73f63fb
+          path: third_party/gingerbread-frameworks
+      - name: Audit Cooper camera/torch stack and patch applicability
+        run: bash scripts/audit-cooper-hardware.sh third_party/cooper-kernel third_party/cooper-device third_party/msm7k-hardware third_party/gingerbread-frameworks
       - name: Parse and test product Makefile filtering
         run: |
           cat > /tmp/kestrel-product-test.mk <<'MAKE'
@@ -72,6 +84,8 @@ jobs:
             sh "$script" "$work/system"
             test -s vendor/samsung/cooper/cooper-vendor-blobs.mk
             grep -q 'proprietary/lib/libril.so:system/lib/libril.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
+            grep -q 'proprietary/lib/libcamera.so:system/lib/libcamera.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
+            ! grep -q 'libcamera_client.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
             ! grep -q 'libcameraservice.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
           )
           rm -rf "$work"
