@@ -13,7 +13,7 @@ A release is blocked unless every applicable gate is evidenced.
 - [ ] Recovery/rollback method tested.
 - [ ] First boot tested on physical device.
 - [ ] Calling and emergency-call behavior checked appropriately.
-- [ ] SMS, Wi-Fi, Bluetooth, audio, camera, GPS and sensors tested.
+- [ ] SMS, Wi-Fi, Bluetooth, audio, camera, torch, GPS and sensors tested.
 - [ ] Storage, charging, sleep/wake and battery behavior tested.
 - [ ] Idle and workload memory measurements recorded.
 - [ ] No proprietary blobs or secrets accidentally published.
