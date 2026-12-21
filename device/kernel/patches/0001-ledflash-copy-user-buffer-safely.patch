@@ -7,13 +7,13 @@ and accept only the documented ASCII on/off values.
 
 ---
  drivers/media/video/msm/ledflash_cooper.c | 8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
+ 1 file changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/media/video/msm/ledflash_cooper.c b/drivers/media/video/msm/ledflash_cooper.c
 index 0000000..0000000 100644
 --- a/drivers/media/video/msm/ledflash_cooper.c
 +++ b/drivers/media/video/msm/ledflash_cooper.c
-@@ -80,10 +80,17 @@ static ssize_t ledflash_write(struct file *flip, const char __user *buf, size_t count, loff_t *offp) {
+@@ -81,4 +81,11 @@
 -	int value = atoi(buf);
 +	char valuebuf[3] = { 0, 0, 0 };
 +	int value;
