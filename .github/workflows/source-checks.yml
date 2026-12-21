@@ -1,0 +1,41 @@
+name: Kestrel source checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: |
+          bash -n scripts/audit-kestrel-apps.sh
+          sh -n scripts/extract-stock-blobs-offline.sh
+      - name: Audit app and product source
+        run: bash scripts/audit-kestrel-apps.sh
+      - name: Test offline blob extractor with synthetic files
+        run: |
+          set -eu
+          work="$(mktemp -d)"
+          mkdir -p "$work/system"
+          python3 - "$PWD/scripts/extract-stock-blobs-offline.sh" "$work/system" <<'PY'
+          import pathlib, sys
+          script = pathlib.Path(sys.argv[1]).read_text()
+          system = pathlib.Path(sys.argv[2])
+          start = script.index("FILES='") + len("FILES='")
+          end = script.index("\n'", start)
+          for rel in script[start:end].split():
+              path = system / rel
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(b"synthetic-test-payload")
+          PY
+          (
+            cd "$work"
+            sh "$OLDPWD/scripts/extract-stock-blobs-offline.sh" "$work/system"
+            test -s vendor/samsung/cooper/cooper-vendor-blobs.mk
+            grep -q 'proprietary/lib/libril.so:system/lib/libril.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
+            ! grep -q 'libcameraservice.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
+          )
+          rm -rf "$work"
