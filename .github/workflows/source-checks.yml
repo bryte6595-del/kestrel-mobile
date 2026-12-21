@@ -15,6 +15,24 @@ jobs:
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
+      - name: Parse and test product Makefile filtering
+        run: |
+          cat > /tmp/kestrel-product-test.mk <<'MAKE'
+          define inherit-product
+          PRODUCT_PACKAGES += Browser Camera Phone
+          PRODUCT_COPY_FILES += frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml
+          PRODUCT_COPY_FILES += frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml
+          PRODUCT_COPY_FILES += keep.conf:system/etc/keep.conf
+          endef
+          include $(GITHUB_WORKSPACE)/products/kestrel_cooper.mk
+          all:
+          	@echo "PACKAGES=$(PRODUCT_PACKAGES)"
+          	@echo "COPY=$(PRODUCT_COPY_FILES)"
+          MAKE
+          make -f /tmp/kestrel-product-test.mk --no-print-directory > /tmp/kestrel-product-test.out
+          grep -q 'PACKAGES=Phone KestrelHome KestrelNotes' /tmp/kestrel-product-test.out
+          grep -q 'COPY=keep.conf:system/etc/keep.conf' /tmp/kestrel-product-test.out
+          ! grep -q 'Camera' /tmp/kestrel-product-test.out
       - name: Test offline blob extractor with synthetic files
         run: |
           set -eu
