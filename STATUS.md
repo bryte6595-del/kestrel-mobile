@@ -10,6 +10,13 @@ Last updated: 2026-12-21
 - [x] Initial KestrelHome launcher source added.
 - [x] Candidate historical device tree inspected at source-file level.
 - [x] Candidate board configuration and recovery fstab inspected.
+- [x] Online stock-firmware candidates researched and recorded in [STOCK_FIRMWARE_RESEARCH.md](docs/STOCK_FIRMWARE_RESEARCH.md).
+
+## Firmware research result
+
+- First candidate: Kenya/Africa GT-S5830 S5830JVKP2, Android 2.3.3, 138.5 MB, reported MD5 `39a8f927950567e5ac03ff9911e98570`.
+- Alternative: unbranded GT-S5830 S5830DDKQ8, Android 2.3.6, listed by LukTech.
+- These are download-page findings only. Neither archive has yet been downloaded, checksum-verified or inspected.
 
 ## Audit findings
 
@@ -21,7 +28,7 @@ Last updated: 2026-12-21
 
 ## Not yet verified
 
-- [ ] Exact stock firmware package, region/build and checksum.
+- [ ] Stock firmware binary downloaded and checksum-verified.
 - [ ] Actual physical partition map and usable system partition capacity.
 - [ ] Complete device-tree dependency and source-history audit.
 - [ ] Kernel and recovery-kernel provenance and compatibility.
@@ -35,4 +42,4 @@ Last updated: 2026-12-21
 
 ## Current decision
 
-**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. The next required input is a matching stock GT-S5830 firmware package so partition and proprietary-file provenance can be audited without touching the phone's current installation.
+**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates; the next engineering step is to acquire and inspect the binary offline, without touching the phone's current installation.
