@@ -16,7 +16,19 @@ diff --git a/drivers/media/video/msm/ledflash_cooper.c b/drivers/media/video/msm
 index 0000000..0000000 100644
 --- a/drivers/media/video/msm/ledflash_cooper.c
 +++ b/drivers/media/video/msm/ledflash_cooper.c
-@@ -80,10 +80,20 @@
+@@ -68,24 +68,34 @@
+ 	return 0;
+ }
+ 
+ static ssize_t ledflash_read(struct file *flip, char __user *buf, size_t count, loff_t *offp) {
+ 
+         gpio_set_value(CAM_FLASH_ENSET, 0);
+         gpio_set_value(CAM_FLASH_FLEN, 0);
+         mdelay(1); // to enter a shutdown mode
+ 
+         return 0;
+ }
+ 
  static ssize_t ledflash_write(struct file *flip, const char __user *buf, size_t count, loff_t *offp) {
 -	int value = atoi(buf);
 -	if(value) {
@@ -46,3 +58,5 @@ index 0000000..0000000 100644
 +	}
 +	return count;
 +}
+ 
+ static const struct file_operations ledflash_fops = {
