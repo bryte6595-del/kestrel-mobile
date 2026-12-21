@@ -7,7 +7,7 @@ to GT-S5830i / cooperve.
 
 Reference kernel:
 - Repository: https://github.com/androidarmv6/android_kernel_samsung_msm7x27
-- Revision: e1efa8d7e72a9b31bdf367e079c6ff00ce137158
+- Revision: e1efa8d7e72b8d980f94eff9c6e0376ac6178772
 - Kernel version in its Cooper defconfig: Linux 2.6.35.7.
 
 The Cooper kernel source contains:
