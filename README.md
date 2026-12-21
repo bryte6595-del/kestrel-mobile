@@ -16,13 +16,15 @@ A lightweight, feature-phone-style Android system project for the **Samsung Gala
 
 ## Current status
 
-**Stage: project foundation and source audit.** The project has not yet passed a reproducible ROM build, hardware test, or installation test. See [STATUS.md](STATUS.md) and [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
+**Stage: application source and product configuration.** KestrelHome, KestrelNotes and a lean product definition now exist in source form. No application or ROM build has yet been completed, and no hardware or installation test has passed. See [STATUS.md](STATUS.md), [docs/CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md) and [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
 ## Project layout
 
 - `device/`: device configuration and local source manifest.
-- `apps/KestrelHome/`: initial lightweight launcher application.
-- `docs/`: architecture, provenance, build and validation notes.
+- `apps/KestrelHome/`: lightweight launcher with a dynamic app list.
+- `apps/KestrelNotes/`: offline notes scratchpad.
+- `products/`: Kestrel Cooper product definition and package selection.
+- `docs/`: architecture, provenance, core app inventory, build and validation notes.
 - `scripts/`: non-destructive preflight and source audit helpers.
 
 ## Hardware target
