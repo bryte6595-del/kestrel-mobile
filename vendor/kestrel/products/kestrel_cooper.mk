@@ -7,24 +7,25 @@ PRODUCT_NAME := kestrel_cooper
 PRODUCT_DEVICE := cooper
 PRODUCT_MODEL := Kestrel Mobile (GT-S5830)
 
-# Kestrel-owned applications. Their source is checked out at vendor/kestrel.
+# Kestrel-owned applications. The Kestrel repository is checked out at vendor/kestrel.
 PRODUCT_PACKAGES += \
     KestrelHome \
-    KestrelNotes
+    KestrelNotes \
+    KestrelTorch
 
 # Keep the default image lean. Core phone utilities remain in the platform.
-PRODUCT_PACKAGES -= \
-    Browser \
-    Email \
-    ADWLauncher \
-    Launcher2 \
-    CMWallpapers \
-    CMStats \
-    CMUpdateNotify \
-    DSPManager \
-    QuickSearchBox \
-    Protips \
-    Pacman \
-    AndroidTerm
+# GNU Make has no "-=" variable assignment operator; use filter-out.
+PRODUCT_PACKAGES := $(filter-out \
+    Browser Email ADWLauncher Launcher2 CMWallpapers CMStats \
+    CMUpdateNotify DSPManager QuickSearchBox Protips Pacman AndroidTerm \
+    Camera Torch SamsungServiceMode toggleshutter, \
+    $(PRODUCT_PACKAGES))
+
+# The audited upstream BoardConfig still selects USE_CAMERA_STUB=true.
+# Do not advertise camera features until a real cooper camera HAL is integrated.
+PRODUCT_COPY_FILES := $(filter-out \
+    frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml \
+    frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml, \
+    $(PRODUCT_COPY_FILES))
 
 # Do not add Google Apps or cloud-dependent packages.
