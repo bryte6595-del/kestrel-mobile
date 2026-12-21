@@ -20,5 +20,5 @@
   <project name="bryte6595-del/kestrel-mobile"
            path="vendor/kestrel"
            remote="github"
-           revision="05971f9ec888d7cafb0646dd16e387e64a3dfda3" />
+           revision="755551441c90a8f64defc5f4aceac82735e00116" />
 </manifest>
