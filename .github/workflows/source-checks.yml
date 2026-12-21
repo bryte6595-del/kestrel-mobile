@@ -90,5 +90,8 @@ jobs:
             ! grep -q 'libcamera.so:system/lib/libcamera.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
             ! grep -q 'libcamera_client.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
             ! grep -q 'libcameraservice.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
+            ! grep -q 'system/bin/hostapd' vendor/samsung/cooper/cooper-vendor-blobs.mk
+            ! grep -q 'system/lib/egl/egl.cfg' vendor/samsung/cooper/cooper-vendor-blobs.mk
+            ! grep -q 'lights.msm7k.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
           )
           rm -rf "$work"
