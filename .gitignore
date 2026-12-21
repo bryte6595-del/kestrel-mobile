@@ -1,0 +1,17 @@
+# Android / Java build output
+out/
+*.apk
+*. odex
+*.class
+*.jar
+*.img
+*.zip
+*.log
+
+# Local machine configuration and proprietary material
+.repo/
+.local/
+vendor-blobs/
+proprietary/
+*.key
+*.pem
