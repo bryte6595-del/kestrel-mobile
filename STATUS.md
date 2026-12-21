@@ -26,7 +26,7 @@ Last updated: 2026-12-21
 - [x] Historical product registration verified against Gingerbread build-system source; direct target is `lunch kestrel_cooper-eng`.
 - [x] Offline extractor curated to avoid copying generic framework libraries and a duplicate OMX module.
 - [x] GitHub Actions source-check workflow added.
-- [x] First CI run passed shell syntax checks, the Kestrel app/product static audit and a synthetic offline-extractor test (run 6, commit `e86cd89`). A later launcher shortcut change is awaiting its own CI run.
+- [x] CI run `ccc5b345` passed shell syntax checks, the Kestrel app/product static audit, GNU Make product-filter parsing, and a synthetic offline-extractor test. This validates source structure only, not Android compilation or device behavior.
 - [x] Historical Gingerbread build-host requirements researched and recorded in [BUILD_ENVIRONMENT.md](docs/BUILD_ENVIRONMENT.md).
 
 ## Firmware research result
@@ -56,7 +56,7 @@ Last updated: 2026-12-21
 - [ ] Kernel and recovery-kernel provenance and compatibility.
 - [ ] Proprietary blob extraction from a matching stock firmware image.
 - [x] Run `scripts/audit-kestrel-apps.sh` in CI against the checked-out Kestrel repository.
-- [ ] Re-run the CI checks after the latest direct Notes shortcut change and review the result.
+- [x] Direct Notes shortcut and camera feature gating passed the CI static audit and GNU Make product test.
 - [ ] Run offline blob extraction against a verified stock GT-S5830 system image; verify checksums and required library compatibility.
 - [ ] Compile KestrelHome and KestrelNotes in the Gingerbread build system.
 - [ ] Provision a suitable 64-bit legacy build host (the recorded Dell E6510 has only 4 GB RAM and is unsuitable for a full ROM build).
