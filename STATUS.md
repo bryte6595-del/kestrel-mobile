@@ -10,6 +10,8 @@ Last updated: 2026-12-21
 - [x] Initial KestrelHome launcher source added.
 - [x] Candidate historical device tree inspected at source-file level.
 - [x] Candidate board configuration and recovery fstab inspected.
+- [x] Static device-tree audit completed; blocking configuration anomalies recorded in [DEVICE_TREE_AUDIT.md](docs/DEVICE_TREE_AUDIT.md).
+- [x] KestrelHome launcher source corrected for Android 2.3-era intent compatibility and unavailable-app handling.
 - [x] Online stock-firmware candidates researched and recorded in [STOCK_FIRMWARE_RESEARCH.md](docs/STOCK_FIRMWARE_RESEARCH.md).
 
 ## Firmware research result
@@ -23,6 +25,9 @@ Last updated: 2026-12-21
 - Candidate tree identifies ARMv6/VFP, MSM7K, Adreno 200, BCM2049 FM and AR6000 Wi-Fi.
 - Candidate board config sets boot/recovery image limits to 8 MiB.
 - Candidate board config sets system image size to 512 MiB, but this is not verified physical capacity.
+- Candidate board config also sets a 2 GiB userdata image size, which is not physical-partition evidence and is flagged as suspicious.
+- Candidate board config enables a camera stub despite camera feature declarations in the product makefile; camera functionality is not established.
+- Product makefile contains stale “sapphire hardware” comments, duplicate FM package declaration and conflicting repeated JPEG memory property values.
 - Candidate recovery fstab maps system/data/cache to STL12/STL13/STL14 and boot/recovery to BML devices.
 - Historical blob extraction script pulls from a running phone's `/system`; Kestrel will not use the current CyanogenMod installation as its source of truth.
 
@@ -42,4 +47,4 @@ Last updated: 2026-12-21
 
 ## Current decision
 
-**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates; the next engineering step is to acquire and inspect the binary offline, without touching the phone's current installation.
+**Do not package or flash a release image.** The 512 MiB system image setting is not a verified partition size, and the historical extraction script assumes access to a running ROM. Firmware research has identified exact-model candidates. Static device-tree review found unresolved camera, partition-size and configuration anomalies. Keep the tree as a reference until these are reconciled. Continue source and firmware analysis without touching the phone's current installation.
