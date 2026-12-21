@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <!-- Candidate historical device tree. Audit its branch and dependencies before syncing. -->
+  <!--
+    Pinned candidate for Samsung GT-S5830 (cooper).
+    This manifest is a local-manifest fragment, not a standalone platform manifest.
+    Keep the revision pinned until a reviewed source update is deliberately approved.
+  -->
   <remote name="github" fetch="https://github.com/" />
   <project name="LineageOS/android_device_samsung_cooper"
            path="device/samsung/cooper"
            remote="github"
-           revision="gb-release-7.2" />
+           revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
 </manifest>
