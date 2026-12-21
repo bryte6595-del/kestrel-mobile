@@ -57,3 +57,29 @@ The historical 512 MiB system image setting must not be trusted as the physical 
 ## Required provenance record
 
 Every release candidate must include a machine-readable source revision list, toolchain versions, build logs, image checksums and test results.
+
+## Source revision pinning and historical evidence
+
+The candidate source references have now been resolved to immutable Git commits for repeatable investigation:
+
+- Platform manifest repository: `CM-Archive/android`
+- Platform manifest branch: `gingerbread`
+- Platform manifest commit observed: `190a9db7d6675f29e50e81b2640a0c805c0f42c6`
+- Device tree repository: `LineageOS/android_device_samsung_cooper`
+- Device tree branch: `gb-release-7.2`
+- Device tree commit pinned in `device/manifests/cooper.xml`: `8e91f78ab783e6eeb8c62e4fb83750a5032134b7`
+
+The platform repository describes itself as an archive of older CyanogenMod source and explicitly does not provide build instructions. Its `default.xml` is a multi-project manifest, not a single Android source repository. The branch is therefore a plausible historical source base, not a validated build recipe.
+
+### Device-tree history evidence
+
+The pinned device-tree commit history includes specific maintenance changes relevant to this handset:
+- 2012-05-20: kernel and prebuilt-module update addressing sleep/wakeup problems reported when Wi-Fi was enabled.
+- 2012-05-14: FM audio routing adjustment.
+- 2012-05-04: Bluetooth power-on/off fix; accompanying kernel upgrade notes off-mode charging, sleep-of-death and USB tethering fixes, and removal of periodic page-cache dropping.
+
+These commit messages are useful evidence that the tree evolved to address real device issues. They do not prove that the current checked-in kernel/modules work with the selected stock firmware or that all fixes are present in a reproducible source build.
+
+### Reproducibility decision
+
+The local cooper manifest fragment now pins the device-tree project to the immutable commit above instead of a moving branch name. The platform manifest commit is recorded here for provenance; the full platform manifest and all child project revisions still need to be frozen into a generated lock report before a release build.
