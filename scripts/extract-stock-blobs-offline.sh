@@ -41,7 +41,6 @@ lib/libOmxOn2Dec.so
 lib/libOmxQcelp13Enc.so
 lib/libOmxQcelpDec.so
 lib/libOmxQcelpHwDec.so
-lib/libOmxVidEnc.so
 lib/libOmxWmaDec.so
 lib/libOmxWmvDec.so
 lib/libomx_aacdec_sharedlibrary.so
@@ -63,9 +62,6 @@ lib/libPanoraMax1.so
 lib/libPlusMe.so
 lib/libseccamera.so
 lib/libseccameraadaptor.so
-lib/libcamera.so
-lib/libcamera_client.so
-lib/libcameraservice.so
 wifi/ar6000.ko
 wifi/ath6k/AR6003/hw2.0/athtcmd_ram.bin
 wifi/ath6k/AR6003/hw2.0/athwlan.bin.z77
