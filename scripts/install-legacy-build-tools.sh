@@ -37,7 +37,7 @@ rm -f "$repo_tmp" "$repo_tmp.asc"
 
 # Obtain a free Azul Zulu JDK 6 package and its SHA-256 from Azul's metadata API.
 metadata="$TOOLS/zulu6-metadata.json"
-api='https://api.azul.com/metadata/v1/zulu/packages/?java_version=6&os=linux&arch=x64&archive_type=tar.gz&java_package_type=jdk&release_status=ga&availability_types=CA&latest=true&page_size=100&include_fields=name,download_url,sha256_hash'
+api='https://api.azul.com/metadata/v1/zulu/packages/?java_version=6.0.119&os=linux&arch=x64&archive_type=tar.gz&java_package_type=jdk&release_status=ga&availability_types=CA&certifications=tck&latest=true&page=1&page_size=100&include_fields=sha256_hash'
 curl --fail --location --retry 3 "$api" --output "$metadata"
 read -r jdk_url jdk_sha < <(python3 - "$metadata" <<'PY'
 import json, sys
