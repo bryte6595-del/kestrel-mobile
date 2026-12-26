@@ -14,7 +14,7 @@ The generic WLAN firmware-loader service is unused by this BoardConfig
 diff --git a/init.gt-s5830.rc b/init.gt-s5830.rc
 --- a/init.gt-s5830.rc
 +++ b/init.gt-s5830.rc
-@@ -168,12 +168,12 @@
+@@ -168,10 +168,10 @@
  service wlan_mac /system/bin/wlan_mac
 -    user system
 -    group system net_raw net_admin inet
@@ -30,5 +30,3 @@ diff --git a/init.gt-s5830.rc b/init.gt-s5830.rc
 +    start wlan_mac
  
  service dhcpcd_wlan0 /system/bin/dhcpcd -BKL
- 		disabled
- 		oneshoot
