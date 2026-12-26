@@ -51,6 +51,7 @@ bash "$ANDROID_ROOT/vendor/kestrel/scripts/build-cooper-kernel.sh" "$ANDROID_ROO
 echo "Auditing the pinned proprietary Cooper modules..."
 bash "$ANDROID_ROOT/vendor/kestrel/scripts/audit-cooper-vendor.sh" "$ANDROID_ROOT/vendor/samsung/cooper"
 bash "$ANDROID_ROOT/vendor/kestrel/scripts/audit-cooper-module-abi.sh" "$ANDROID_ROOT/device/samsung/cooper" "$ANDROID_ROOT/vendor/samsung/cooper"
+bash "$ANDROID_ROOT/vendor/kestrel/scripts/audit-cooper-wifi-tools.sh" "$ANDROID_ROOT/device/samsung/cooper" "$ANDROID_ROOT/vendor/samsung/cooper" "$ANDROID_ROOT/vendor/samsung/cooper-qmuxd" "$ANDROID_ROOT/device/samsung/gio" "$ANDROID_ROOT/vendor/kestrel"
 
 echo "Freezing every synced project to an immutable commit..."
 bash "$ANDROID_ROOT/vendor/kestrel/scripts/freeze-repo-manifest.sh"
