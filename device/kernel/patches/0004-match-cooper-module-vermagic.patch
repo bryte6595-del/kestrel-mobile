@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] cooper: match stock module vermagic for proprietary drivers
+
+The Cooper device tree and vendor payloads ship FSR, FSR-STL, sec_param
+and AR6000 modules built for 2.6.35.7-perf-CL882825. The kernel source
+candidate defaults to -androidarmv6, which prevents those modules from
+loading despite the matching base kernel version and ARMv6 configuration.
+Use the exact module release suffix and keep CONFIG_LOCALVERSION_AUTO off.
+
+---
+ arch/arm/configs/cyanogenmod_cooper_defconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm/configs/cyanogenmod_cooper_defconfig b/arch/arm/configs/cyanogenmod_cooper_defconfig
+index 0000000..0000000 100644
+--- a/arch/arm/configs/cyanogenmod_cooper_defconfig
++++ b/arch/arm/configs/cyanogenmod_cooper_defconfig
+@@ -39,2 +39,2 @@
+-CONFIG_LOCALVERSION="-androidarmv6"
++CONFIG_LOCALVERSION="-perf-CL882825"
+ # CONFIG_LOCALVERSION_AUTO is not set
