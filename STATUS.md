@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-21
+Last updated: 2026-12-26
 
 ## Verified in this repository
 
@@ -19,6 +19,7 @@ Last updated: 2026-12-21
 - [x] Latest expanded CI pass: **50851969198**, commit **e5ef0c6c7d155864a3524cda0c2d267a5a540a07**. It passed shell syntax, app/product static audit, all pinned hardware-source checks, all hardware patch applicability checks, idempotent patch application, GNU Make filtering and synthetic offline extraction. This validates source consistency only, not compilation or physical hardware.
 
 - [x] Source-only optimization pass on branch `optimization/launcher-ux-and-audit`: KestrelHome shortcuts now scroll on small displays, clock refresh aligns to minute boundaries, and KestrelTorch keeps the display awake only while enabled and retries OFF after failed writes and preserves an explicit uncertain state rather than falsely claiming the LED is off. Regression checks and `docs/OPTIMIZATION_PASS_2026-12-26.md` added. These changes are not yet compiled or device-tested; see the optimization branch CI run before merge.
+- [x] Corrected the Cooper repo manifest to pin `vendor/kestrel` to reviewed commit `56ed40d8ab05c84d9364d481740820be11a0f72c` (which contains the optimization changes), and added an audit assertion so a stale Kestrel source pin fails CI. The manifest pin intentionally targets the reviewed parent commit, avoiding a self-referential manifest SHA.
 
 ## Firmware research
 
