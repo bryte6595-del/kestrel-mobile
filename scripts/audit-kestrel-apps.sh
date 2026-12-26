@@ -35,6 +35,10 @@ grep -q 'org.kestrel.notes.NotesActivity' "$ROOT/apps/KestrelHome/src/org/kestre
 grep -q 'org.kestrel.torch.TorchActivity' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher does not expose the Torch shortcut"
 pass "launcher exposes direct Notes and Torch shortcuts"
 
+grep -q 'android.widget.ScrollView' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher shortcuts are not scrollable"
+grep -q 'untilNextMinute' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher clock is not aligned to minute boundaries"
+pass "launcher supports small screens and avoids clock-timer drift"
+
 if grep -Rqi 'android.permission.INTERNET' "$ROOT/apps/KestrelNotes/AndroidManifest.xml"; then
   fail "KestrelNotes unexpectedly requests internet permission"
 fi
@@ -46,7 +50,9 @@ grep -q 'LOCAL_CERTIFICATE := platform' "$ROOT/apps/KestrelTorch/Android.mk" || 
 grep -q '/dev/ledflash' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch does not target the Cooper flash device"
 grep -q 'output.write(new byte\[\]' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch command is not newline-terminated for the legacy driver"
 grep -q 'copy_from_user' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "LED flash write hardening patch is missing"
-pass "KestrelTorch uses the Cooper character device with platform identity and a hardened driver patch"
+grep -q 'writeDevice(false)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not attempt a best-effort OFF after a failed enable"
+grep -q 'clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not release the screen-on flag when disabled"
+pass "KestrelTorch uses the Cooper character device with platform identity, failure cleanup and conditional screen-on behavior"
 
 grep -q 'KestrelHome' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelHome"
 grep -q 'KestrelNotes' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelNotes"
