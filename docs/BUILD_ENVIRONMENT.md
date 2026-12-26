@@ -33,3 +33,11 @@ Recommended provisioning target:
 - Toolchain and host image recorded before syncing source.
 
 These are planning requirements from historical Android documentation, not evidence that a build has been run. A suitable host still needs to be provisioned and tested.
+
+Before syncing the full platform, run the read-only host gate:
+
+```sh
+bash vendor/kestrel/scripts/preflight.sh /path/to/android-workspace
+```
+
+It checks 64-bit Linux, physical RAM, workspace free space, and the historical Git/JDK 6/Python 2.6–2.7/GNU Make 3.81–3.82 prerequisites. It exits nonzero when a blocking prerequisite is missing. It does not install anything or start a build.
