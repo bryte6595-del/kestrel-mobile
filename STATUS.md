@@ -38,7 +38,7 @@ Last updated: 2026-12-26
 
 ## Build-host constraint
 
-The free standard GitHub-hosted runner has about 14 GB of workspace, while the full legacy Android source sync/build requires roughly 150 GB free space and a compatible Linux/JDK/Python/Make environment. GitHub Actions is used for source audits, API 10 compilation and standalone kernel builds, not for claiming a complete ROM build. No paid runner, external billable service or user's PC has been enabled.
+Historical Gingerbread build documentation estimates a roughly 6 GB source download and 25 GB free for one build, with 16 GB RAM/swap and 30 GB or more recommended for a VM. This is materially smaller than modern AOSP build requirements. A full-ROM GitHub Actions job now attempts to reclaim preinstalled runner disk, install verified JDK 6 / Python 2.7 / GNU Make 3.81, shallow-sync the pinned CM7.2 tree, build the kernel and produce an OTA. The runner's actual free space and build result will determine whether this route works. No paid runner, external billable service or user's PC has been enabled.
 
 ## Firmware and vendor provenance
 
