@@ -33,14 +33,14 @@ LOCAL_MANIFEST="$KESTREL_ROOT/device/manifests/cooper.xml"
 
 cd "$ANDROID_ROOT"
 echo "Initializing pinned Gingerbread platform manifest..."
-repo init -u "$PLATFORM_MANIFEST_URL" -b "$PLATFORM_MANIFEST_REVISION"
+repo init --depth=1 -u "$PLATFORM_MANIFEST_URL" -b "$PLATFORM_MANIFEST_REVISION"
 
 # repo reads local manifests from .repo/local_manifests before syncing projects.
 mkdir -p .repo/local_manifests
 install -m 0644 "$LOCAL_MANIFEST" .repo/local_manifests/cooper.xml
 
 echo "Syncing Gingerbread and pinned Cooper/Kestrel projects with $JOBS jobs..."
-repo sync -c -j"$JOBS"
+repo sync -c --no-tags --no-clone-bundle -j"$JOBS"
 
 echo "Applying the reviewed Cooper kernel/device/HAL/vendor patches..."
 bash "$ANDROID_ROOT/vendor/kestrel/scripts/apply-cooper-patches.sh" "$ANDROID_ROOT"
