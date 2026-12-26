@@ -122,6 +122,7 @@ jobs:
         run: bash scripts/compile-apps-api10.sh
 
   cooper-kernel-build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
