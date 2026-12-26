@@ -16,6 +16,7 @@ jobs:
           bash -n scripts/apply-cooper-patches.sh
           bash -n scripts/freeze-repo-manifest.sh
           bash -n scripts/preflight.sh
+          bash -n scripts/bootstrap-gingerbread.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
