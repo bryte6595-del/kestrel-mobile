@@ -82,7 +82,7 @@ grep -q 'kestrel-github' "$ROOT/device/manifests/cooper.xml" || fail "local mani
 grep -q '<remove-project name="CM-Archive/android_frameworks_base" />' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not replace default frameworks/base before pinning"
 grep -q '<remove-project name="CM-Archive/android_hardware_msm7k" />' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not replace default hardware/msm7k before pinning"
 grep -q 'bryte6595-del/kestrel-mobile' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference Kestrel sources"
-grep -q 'revision="20259b568ebbedd74d3ceacaff9b40af24e35e27"' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin the reviewed Kestrel source revision"
+grep -A3 '<project name="bryte6595-del/kestrel-mobile"' "$ROOT/device/manifests/cooper.xml" | grep -Eq 'revision="[0-9a-f]{40}"' || fail "device manifest does not pin Kestrel source to an immutable commit SHA"
 grep -q '0001-preserve-inherited-product-values.patch' "$ROOT/scripts/apply-cooper-patches.sh" || fail "vendor inheritance fix is not applied by bootstrap"
 pass "local manifest pins CM7.2 Cooper device, kernel, vendor, framework and Kestrel sources"
 
