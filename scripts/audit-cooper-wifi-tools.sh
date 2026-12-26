@@ -17,7 +17,11 @@ WLAN_MAC="$ROOT/device/wifi/wlan_mac"
 
 [[ -s "$QMUXD" ]] || fail "alternate Cooper qmuxd payload is missing"
 file "$QMUXD" | grep -Eq 'ELF 32-bit LSB.*ARM' || fail "alternate qmuxd is not a 32-bit ARM executable"
-pass "qmuxd alternative is a 32-bit ARM executable"
+[[ -s "$VENDOR/proprietary/lib/libdiag.so" ]] || fail "qmuxd runtime dependency libdiag.so is missing from Cooper vendor payloads"
+strings "$QMUXD" | grep -Fq "libdiag.so" || fail "qmuxd does not match the expected Cooper diagnostic library dependency"
+strings "$QMUXD" | grep -Fq "/data/radio/qmux_connect_socket" || fail "qmuxd socket contract differs from Cooper init"
+grep -q "mkdir /data/radio 0770 radio radio" "$DEVICE/init.gt-s5830.rc" || fail "Cooper init does not prepare the QMUX socket directory"
+pass "qmuxd alternative is ARM and its diagnostic/socket dependencies are present"
 
 [[ -s "$WMICONFIG" ]] || fail "AR6kSDK 3.0 wmiconfig payload is missing"
 file "$WMICONFIG" | grep -Eq 'ELF 32-bit LSB.*ARM' || fail "wmiconfig is not a 32-bit ARM executable"
