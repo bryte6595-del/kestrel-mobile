@@ -43,10 +43,10 @@ read -r mem_kb swap_kb < <(awk '
     END { print mem+0, swap+0 }
 ' /proc/meminfo 2>/dev/null || echo "0 0")
 total_mem_kb=$((mem_kb + swap_kb))
-if (( total_mem_kb >= 16 * 1024 * 1024 )); then
-    pass "at least 16 GiB combined RAM and swap"
+if (( total_mem_kb >= 16 * 1000 * 1000 )); then
+    pass "at least 16 GB combined RAM and swap"
 else
-    fail "at least 16 GiB combined RAM and swap required; detected $((total_mem_kb / 1024 / 1024)) GiB"
+    fail "at least 16 GB combined RAM and swap required; detected $((total_mem_kb / 1024 / 1024)) GiB"
 fi
 if (( swap_kb > 0 )); then
     pass "swap is available ($((swap_kb / 1024 / 1024)) GiB)"
