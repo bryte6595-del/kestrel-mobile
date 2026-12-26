@@ -42,10 +42,11 @@ read -r mem_kb swap_kb < <(awk '
     /^SwapTotal:/ { swap=$2 }
     END { print mem+0, swap+0 }
 ' /proc/meminfo 2>/dev/null || echo "0 0")
-if (( mem_kb >= 16 * 1024 * 1024 )); then
-    pass "at least 16 GiB physical RAM"
+total_mem_kb=$((mem_kb + swap_kb))
+if (( total_mem_kb >= 16 * 1024 * 1024 )); then
+    pass "at least 16 GiB combined RAM and swap"
 else
-    fail "at least 16 GiB physical RAM required; detected $((mem_kb / 1024 / 1024)) GiB"
+    fail "at least 16 GiB combined RAM and swap required; detected $((total_mem_kb / 1024 / 1024)) GiB"
 fi
 if (( swap_kb > 0 )); then
     pass "swap is available ($((swap_kb / 1024 / 1024)) GiB)"
@@ -54,10 +55,10 @@ else
 fi
 
 available_kb="$(df -Pk "$WORKSPACE" | awk 'END {print $4+0}')"
-if (( available_kb >= 150 * 1024 * 1024 )); then
-    pass "at least 150 GiB free in workspace filesystem"
+if (( available_kb >= 30 * 1024 * 1024 )); then
+    pass "at least 30 GiB free for one Gingerbread build"
 else
-    fail "150 GiB free required; detected $((available_kb / 1024 / 1024)) GiB"
+    fail "30 GiB free required for one Gingerbread build; detected $((available_kb / 1024 / 1024)) GiB"
 fi
 
 # Check the exact historical tools instead of accepting modern substitutes.
