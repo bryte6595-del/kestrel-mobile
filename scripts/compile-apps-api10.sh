@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CACHE_DIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/kestrel-api10"
+ANDROID_API_JAR="${ANDROID_API_JAR:-$CACHE_DIR/android-2.3.3.jar}"
+ANDROID_API_URL="https://repo.maven.apache.org/maven2/com/google/android/android/2.3.3/android-2.3.3.jar"
+
+mkdir -p "$CACHE_DIR"
+if [[ ! -s "$ANDROID_API_JAR" ]]; then
+    temporary_jar="$ANDROID_API_JAR.download"
+    trap 'rm -f "$temporary_jar"' EXIT
+    curl --fail --location --silent --show-error --retry 3 "$ANDROID_API_URL" --output "$temporary_jar"
+    jar tf "$temporary_jar" | grep -q '^android/app/Activity.class$'
+    jar tf "$temporary_jar" | grep -q '^android/os/Bundle.class$'
+    mv "$temporary_jar" "$ANDROID_API_JAR"
+    trap - EXIT
+fi
+
+jar tf "$ANDROID_API_JAR" | grep -q '^android/app/Activity.class$' || {
+    echo "ERROR: Android API 10 android.jar is invalid" >&2
+    exit 1
+}
+
+for app in KestrelHome KestrelNotes KestrelTorch; do
+    source_dir="$ROOT/apps/$app/src"
+    output_dir="$CACHE_DIR/classes/$app"
+    mapfile -t sources < <(find "$source_dir" -type f -name '*.java' -print | sort)
+    [[ "${#sources[@]}" -gt 0 ]] || {
+        echo "ERROR: no Java sources found for $app" >&2
+        exit 1
+    }
+    mkdir -p "$output_dir"
+    echo "Compiling $app against Android 2.3.3 / API 10..."
+    javac -Xlint:-options -source 7 -target 7 \
+        -bootclasspath "$ANDROID_API_JAR" \
+        -d "$output_dir" "${sources[@]}"
+    echo "PASS: $app Java sources compile against API 10"
+done
+
+echo "API 10 Java compilation complete. This is not APK packaging or a full ROM build."
