@@ -16,7 +16,7 @@ This record identifies downloadable stock-firmware candidates for offline inspec
 - SamFW page: https://samfw.com/firmware/GT-S5830/AFR/S5830JVKP2
 - SamMobile Kenya archive also lists S5830JVKP2 for GT-S5830: https://www.sammobile.com/samsung/galaxy-ace/firmware/GT-S5830/KEN/
 
-This is the most geographically relevant first candidate found. It is not yet confirmed as the handset's original sales-region firmware. It is suitable as an offline research candidate, not as a flashing recommendation.
+This is a regional research candidate, not a confirmed match for a Ghana-sold handset. A general Samsung CSC directory maps ACR to Ghana/Africa, but the current GT-S5830 firmware index does not show an ACR or ACA firmware entry. The AFR/Kenya package must therefore not be described as Ghana-specific. It is suitable only as an offline research candidate, not as a flashing recommendation.
 
 ## Alternative clean international candidate
 
@@ -52,3 +52,10 @@ SamFW's GT-S5830 firmware index also lists product code ECT (Nigeria) with PDA S
 - SamFW model index: https://samfw.com/firmware/GT-S5830
 
 This is a useful regional mirror/candidate because ECT is identified as Nigeria, but it is still not proof of the phone's original sales region. The Kenya AFR/KEN and Nigeria ECT listings point to the same PDA/CSC family, so they are not two independent firmware versions.
+
+
+## Ghana CSC check
+
+A general Samsung CSC directory maps **ACR** to Ghana/Africa (and lists ACA for Ghana-related operators). However, the current SamFW GT-S5830 firmware index does not list ACR or ACA for this model; it lists AFR/KEN (Kenya), ECT (Nigeria), and other regions. No Ghana-specific GT-S5830 firmware package has been verified. Do not infer the handset's original CSC from the user's current country or flash a regional package on that assumption.
+
+The SamFW AFR page reports the firmware metadata and MD5 above, but its download flow requires completion of a CAPTCHA before a download link is issued. No CAPTCHA was bypassed and no firmware archive was obtained by this project.
