@@ -23,6 +23,7 @@ for path in \
   scripts/audit-cooper-vendor.sh \
   scripts/audit-cooper-module-abi.sh \
   scripts/build-cooper-kernel.sh \
+  scripts/install-legacy-build-tools.sh \
   device/kernel/patches/0004-match-cooper-module-vermagic.patch; do
   [[ -f "$ROOT/$path" ]] || fail "missing $path"
 done
