@@ -11,6 +11,71 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  gingerbread-rom-build:
+    name: Full Gingerbread ROM build
+    if: github.event_name == 'push'
+    needs: [static-checks, app-api10-compile, cooper-kernel-build]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout Kestrel build definitions
+        uses: actions/checkout@v4
+
+      - name: Reclaim runner disk for the legacy source tree
+        run: |
+          sudo rm -rf /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          sudo rm -rf /usr/local/share/powershell /usr/share/swift /opt/hostedtoolcache/CodeQL
+          df -h /
+          free -h
+
+      - name: Install verified Gingerbread build tools
+        run: bash scripts/install-legacy-build-tools.sh
+
+      - name: Sync CM7.2 and assemble patched Cooper source tree
+        env:
+          JOBS: 4
+          KERNEL_JOBS: 2
+        run: |
+          mkdir -p "$RUNNER_TEMP/android"
+          df -h "$RUNNER_TEMP/android"
+          bash scripts/bootstrap-gingerbread.sh "$RUNNER_TEMP/android" 4
+
+      - name: Build Kestrel Cooper OTA package
+        working-directory: ${{ runner.temp }}/android
+        run: |
+          set -euo pipefail
+          source build/envsetup.sh
+          lunch kestrel_cooper-eng
+          make -j4 otapackage
+
+      - name: Inspect generated images and OTA package
+        working-directory: ${{ runner.temp }}/android
+        run: |
+          set -euo pipefail
+          OUT=out/target/product/cooper
+          test -s "$OUT/boot.img"
+          test -s "$OUT/recovery.img"
+          test -s "$OUT/system.img"
+          find "$OUT" -maxdepth 1 -type f -name '*.zip' -size +0c -print
+          find "$OUT" -maxdepth 1 -type f -name '*.zip' -size +0c | grep -q .
+          ls -lh "$OUT/boot.img" "$OUT/recovery.img" "$OUT/system.img"
+          du -sh "$OUT"
+
+      - name: Upload candidate Cooper ROM outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kestrel-cooper-gingerbread-candidate
+          path: |
+            ${{ runner.temp }}/android/out/target/product/cooper/*.zip
+            ${{ runner.temp }}/android/out/target/product/cooper/boot.img
+            ${{ runner.temp }}/android/out/target/product/cooper/recovery.img
+            ${{ runner.temp }}/android/out/target/product/cooper/system.img
+            ${{ runner.temp }}/android/vendor/kestrel/manifests/gingerbread-lock.xml
+            ${{ runner.temp }}/android/.kestrel-cooper-kernel-zimage.log
+          if-no-files-found: error
+          retention-days: 14
+
   static-checks:
     runs-on: ubuntu-latest
     steps:
@@ -22,6 +87,7 @@ jobs:
           bash -n scripts/audit-cooper-vendor.sh
           bash -n scripts/audit-cooper-module-abi.sh
           bash -n scripts/build-cooper-kernel.sh
+          bash -n scripts/install-legacy-build-tools.sh
           bash -n scripts/apply-cooper-patches.sh
           bash -n scripts/freeze-repo-manifest.sh
           bash -n scripts/preflight.sh
