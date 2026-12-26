@@ -86,6 +86,7 @@ jobs:
           bash -n scripts/audit-cooper-hardware.sh
           bash -n scripts/audit-cooper-vendor.sh
           bash -n scripts/audit-cooper-module-abi.sh
+          bash -n scripts/audit-cooper-wifi-tools.sh
           bash -n scripts/build-cooper-kernel.sh
           bash -n scripts/install-legacy-build-tools.sh
           bash -n scripts/apply-cooper-patches.sh
@@ -114,10 +115,24 @@ jobs:
           repository: stu1705/android_samsung_vendor_cooper
           ref: 9f923fef59aa3839f6ac21ceb8865b779f7c7344
           path: third_party/cooper-vendor
+      - name: Checkout alternate Cooper qmuxd payload
+        uses: actions/checkout@v4
+        with:
+          repository: vo-1/android_vendor_samsung_cooper
+          ref: 6b4e8db9ff2df1e551cabca962da8ac359e81bae
+          path: third_party/cooper-qmuxd
+      - name: Checkout AR6kSDK 3.0 wmiconfig payload
+        uses: actions/checkout@v4
+        with:
+          repository: phiexz/android_device_samsung_gio
+          ref: a1bd84a3f2b315780c7cf947d888ddbfd2b113e2
+          path: third_party/cooper-gio
       - name: Audit Cooper proprietary payloads and makefile paths
         run: bash scripts/audit-cooper-vendor.sh third_party/cooper-vendor
       - name: Audit proprietary Cooper module vermagic against the kernel
         run: bash scripts/audit-cooper-module-abi.sh third_party/cooper-device third_party/cooper-vendor
+      - name: Audit alternate Cooper radio and Wi-Fi tools
+        run: bash scripts/audit-cooper-wifi-tools.sh third_party/cooper-device third_party/cooper-vendor third_party/cooper-qmuxd third_party/cooper-gio "$GITHUB_WORKSPACE"
       - name: Checkout pinned MSM7K hardware HAL
         uses: actions/checkout@v4
         with:
@@ -140,6 +155,8 @@ jobs:
           ln -s "$PWD/third_party/msm7k-hardware" /tmp/kestrel-android-tree/hardware/msm7k
           ln -s "$PWD/third_party/gingerbread-frameworks" /tmp/kestrel-android-tree/frameworks/base
           ln -s "$PWD/third_party/cooper-vendor" /tmp/kestrel-android-tree/vendor/samsung/cooper
+          ln -s "$PWD/third_party/cooper-qmuxd" /tmp/kestrel-android-tree/vendor/samsung/cooper-qmuxd
+          ln -s "$PWD/third_party/cooper-gio" /tmp/kestrel-android-tree/device/samsung/gio
           bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree
           bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree --check
       - name: Parse and test product Makefile filtering
@@ -159,9 +176,11 @@ jobs:
           MAKE
           make -f /tmp/kestrel-product-test.mk --no-print-directory > /tmp/kestrel-product-test.out
           cat /tmp/kestrel-product-test.out
-          grep -Eq 'PACKAGES=.*Browser.*Camera.*Phone.*toggleshutter.*KestrelHome.*KestrelNotes.*KestrelTorch' /tmp/kestrel-product-test.out
+          grep -Eq 'PACKAGES=.*Browser.*Camera.*Phone.*toggleshutter.*KestrelHome.*KestrelNotes.*KestrelTorch.*wlan_mac' /tmp/kestrel-product-test.out
           grep -q 'KERNEL=kernel/samsung/msm7x27/arch/arm/boot/zImage' /tmp/kestrel-product-test.out
           grep -q 'kernel/samsung/msm7x27/fs/cifs/cifs.ko:system/lib/modules/cifs.ko' /tmp/kestrel-product-test.out
+          grep -q 'vendor/samsung/cooper-qmuxd/proprietary/qmuxd:system/bin/qmuxd' /tmp/kestrel-product-test.out
+          grep -q 'device/samsung/gio/prebuilt/wmiconfig:system/bin/wmiconfig' /tmp/kestrel-product-test.out
           ! grep -q 'prebuilt/tun.ko:system/lib/modules/tun.ko' /tmp/kestrel-product-test.out
           grep -q 'keep.conf:system/etc/keep.conf' /tmp/kestrel-product-test.out
           ! grep -Eq '(^|[[:space:]])(Torch|SamsungServiceMode|ADWLauncher|LiveWallpapers)([[:space:]]|$)' /tmp/kestrel-product-test.out
