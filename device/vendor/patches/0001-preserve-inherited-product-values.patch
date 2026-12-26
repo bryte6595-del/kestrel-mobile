@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] vendor: preserve inherited Gingerbread product lists
+
+The historical Cooper vendor makefile uses := for inherited package,
+copy-file and overlay lists. Because device_cooper.mk includes this file
+midway through its product definition, those assignments erase platform
+and device configuration accumulated before the vendor include. Append
+instead so the CM7.2 base and Cooper hardware configuration survive.
+
+---
+ cooper-vendor.mk | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/cooper-vendor.mk b/cooper-vendor.mk
+index 0000000..0000000 100644
+--- a/cooper-vendor.mk
++++ b/cooper-vendor.mk
+@@ -13,7 +13,7 @@
+ 
+ # Live wallpaper packages and Themes
+-PRODUCT_PACKAGES := \
++PRODUCT_PACKAGES += \
+     LiveWallpapers \
+     LiveWallpapersPicker \
+     MagicSmokeWallpapers \
+@@ -21,10 +21,10 @@ PRODUCT_PACKAGES := \
+ 
+ # Publish that we support the live wallpaper feature.
+-PRODUCT_COPY_FILES := \
++PRODUCT_COPY_FILES += \
+     packages/wallpapers/LivePicker/android.software.live_wallpaper.xml:/system/etc/permissions/android.software.live_wallpaper.xml
+ 
+ # Pick up overlay for features that depend on non-open-source files
+-DEVICE_PACKAGE_OVERLAYS := vendor/samsung/cooper/overlay
++DEVICE_PACKAGE_OVERLAYS += vendor/samsung/cooper/overlay
+ 
+ $(call inherit-product, vendor/samsung/cooper/cooper-vendor-blobs.mk)
