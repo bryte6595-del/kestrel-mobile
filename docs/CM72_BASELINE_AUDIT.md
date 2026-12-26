@@ -45,8 +45,8 @@ IMPORTANT: these are proprietary historical binaries in a third-party public rep
 ## Next build gates
 
 - Sync the pinned Gingerbread platform, Cooper device tree, vendor payload, kernel, and Kestrel source.
-- Run scripts/audit-cooper-vendor.sh vendor/samsung/cooper.
-- Apply Cooper kernel/device/HAL/vendor patches and run the existing patch applicability audit.
+- Run scripts/audit-cooper-vendor.sh and scripts/audit-cooper-wifi-tools.sh against the pinned Cooper, qmuxd and GIO sources.
+- Apply Cooper kernel/device/HAL/vendor/WLAN patches and run the idempotent patch applicability audit.
 - Build the patched kernel first; the product points at its zImage and matching CIFS module.
 - Resolve the camera stub and kernel substitution before producing a release image.
 - Build baseline system and recovery images in a suitable large legacy build environment.
