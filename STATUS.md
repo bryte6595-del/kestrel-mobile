@@ -20,6 +20,7 @@ Last updated: 2026-12-26
 
 - [x] Source-only optimization pass on branch `optimization/launcher-ux-and-audit`: KestrelHome shortcuts now scroll on small displays, clock refresh aligns to minute boundaries, and KestrelTorch keeps the display awake only while enabled and retries OFF after failed writes and preserves an explicit uncertain state rather than falsely claiming the LED is off. Regression checks and `docs/OPTIMIZATION_PASS_2026-12-26.md` added. These changes are not yet compiled or device-tested; see the optimization branch CI run before merge.
 - [x] Corrected the Cooper repo manifest to pin `vendor/kestrel` to reviewed commit `56ed40d8ab05c84d9364d481740820be11a0f72c` (which contains the optimization changes), and added an audit assertion so a stale Kestrel source pin fails CI. The manifest pin intentionally targets the reviewed parent commit, avoiding a self-referential manifest SHA.
+- [x] Replaced the minimal host probe with a read-only legacy build-host gate: checks 64-bit Linux, 16 GiB RAM, 150 GiB workspace headroom, Git, JDK 6, Python 2.6/2.7, GNU Make 3.81/3.82 and the `repo` tool. Added it to CI shell-syntax validation. This prevents an unsuitable host from proceeding to a costly source sync; it does not provision the host.
 
 ## Firmware research
 
