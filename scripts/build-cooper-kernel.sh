@@ -30,7 +30,7 @@ export PATH="$TOOLCHAIN_BIN:$PATH"
 export ARCH=arm
 export SUBARCH=arm
 export CROSS_COMPILE=arm-eabi-
-# Suppress the legacy kernel script\x27s dirty-tree plus suffix; proprietary modules require an exact release.
+# Suppress the dirty-tree plus suffix; proprietary modules require an exact release.
 export LOCALVERSION=
 pass "Android ARM EABI 4.4.3 toolchain"
 
