@@ -51,12 +51,17 @@ bash "$ANDROID_ROOT/vendor/kestrel/scripts/freeze-repo-manifest.sh"
 cat <<'EOF'
 
 SOURCE CHECKOUT COMPLETE.
-Next manual gates:
-  1. Obtain and checksum-verify exact-model GT-S5830 stock firmware.
-  2. Extract the firmware system image offline and run the Kestrel blob extractor.
-  3. Resolve the audited device-tree camera/partition anomalies and confirm physical partition sizes.
-  4. Only then run: source build/envsetup.sh && lunch kestrel_cooper-eng
-  5. Build and inspect a baseline before packaging any recovery ZIP.
+Next engineering gates:
+  1. Audit the pinned vendor payloads: bash vendor/kestrel/scripts/audit-cooper-vendor.sh vendor/samsung/cooper
+  2. Resolve the camera-stub integration and verify the selected kernel/module ABI.
+  3. Confirm exact GT-S5830 partition sizes from a trusted device/firmware source.
+  4. Run: source build/envsetup.sh && lunch kestrel_cooper-eng
+  5. Build and inspect system/recovery images before packaging any recovery ZIP.
+
+The pinned vendor project supplies historical Cooper RIL, camera, Adreno, OMX,
+GPS, sensor, Bluetooth and AR6000 Wi-Fi payloads, so stock firmware extraction
+is no longer a prerequisite for the first baseline source build. Stock firmware
+remains useful for independent blob/partition verification.
 
 This script does not compile Android, create a flashable image, or touch a phone.
 EOF
