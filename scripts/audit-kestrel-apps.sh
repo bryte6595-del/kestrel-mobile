@@ -20,7 +20,10 @@ for path in \
   device/manifests/cooper.xml \
   device/vendor/patches/0001-preserve-inherited-product-values.patch \
   scripts/apply-cooper-patches.sh \
-  scripts/audit-cooper-vendor.sh; do
+  scripts/audit-cooper-vendor.sh \
+  scripts/audit-cooper-module-abi.sh \
+  scripts/build-cooper-kernel.sh \
+  device/kernel/patches/0004-match-cooper-module-vermagic.patch; do
   [[ -f "$ROOT/$path" ]] || fail "missing $path"
 done
 pass "required Kestrel apps, product, manifest and vendor integration files exist"
@@ -68,6 +71,9 @@ grep -q 'Browser' "$ROOT/products/kestrel_cooper.mk" || fail "product omits Brow
 grep -q 'Camera' "$ROOT/products/kestrel_cooper.mk" || fail "product omits Camera"
 grep -q 'toggleshutter' "$ROOT/products/kestrel_cooper.mk" || fail "product omits Cooper camera shutter helper"
 grep -q 'Torch \\' "$ROOT/products/kestrel_cooper.mk" || fail "legacy Torch package is not excluded"
+grep -q 'TARGET_PREBUILT_KERNEL := kernel/samsung/msm7x27/arch/arm/boot/zImage' "$ROOT/products/kestrel_cooper.mk" || fail "product does not select the patched Cooper kernel"
+grep -q 'kernel/samsung/msm7x27/fs/cifs/cifs.ko:system/lib/modules/cifs.ko' "$ROOT/products/kestrel_cooper.mk" || fail "product does not select the matching built CIFS module"
+grep -q '0004-match-cooper-module-vermagic.patch' "$ROOT/scripts/apply-cooper-patches.sh" || fail "kernel module vermagic patch is not applied by bootstrap"
 grep -qi 'camera' "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" || fail "legacy camera HAL selection patch is missing"
 grep -q 'BOARD_USE_FROYO_LIBCAMERA := true' "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" || fail "legacy camera framework path is not selected"
 pass "product retains Cooper phone, browser, camera and hardware packages while using KestrelTorch"
