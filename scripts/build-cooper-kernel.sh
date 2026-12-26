@@ -71,6 +71,7 @@ file "$KERNEL/arch/arm/boot/zImage"
 pass "Cooper zImage built without section mismatch warnings"
 
 make -C "$KERNEL" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j"$KERNEL_JOBS" modules
+cp "$KERNEL/.config" "$KERNEL/kestrel.config"
 [[ -s "$KERNEL/fs/cifs/cifs.ko" ]] || fail "matching CIFS module was not built"
 strings "$KERNEL/fs/cifs/cifs.ko" | grep -Fq 'vermagic=2.6.35.7-perf-CL882825 preempt mod_unload ARMv6' || fail "new CIFS module vermagic does not match the Cooper module ABI"
 pass "CIFS module vermagic matches the stock Cooper FSR/AR6000 module ABI"
