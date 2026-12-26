@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-VENDOR="\${1:-}"
+VENDOR="${1:-}"
 fail() { echo "FAIL: $1" >&2; exit 1; }
 [[ -n "$VENDOR" && -d "$VENDOR" ]] || fail "usage: $0 PATH_TO_VENDOR_SAMSUNG_COOPER"
 VENDOR="$(cd "$VENDOR" && pwd)"
@@ -15,7 +15,7 @@ required=(
   proprietary/bin/BCM2049C0_003.001.031.0088.0094.hcd proprietary/bin/hostapd proprietary/bin/gpsd
   proprietary/etc/firmware/yamato_pfp.fw proprietary/etc/firmware/yamato_pm4.fw
 )
-for rel in "\${required[@]}"; do
+for rel in "${required[@]}"; do
   [[ -s "$VENDOR/$rel" ]] || fail "missing or empty Cooper vendor payload: $rel"
 done
 grep -q 'cooper-vendor-blobs.mk' "$VENDOR/cooper-vendor.mk" || fail "vendor makefile does not inherit its blob list"
