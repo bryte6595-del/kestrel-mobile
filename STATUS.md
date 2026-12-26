@@ -2,71 +2,44 @@
 
 Last updated: 2026-12-26
 
-## Verified in this repository
+## Verified engineering results
 
-- [x] Public GitHub repository created; target fixed as Samsung Galaxy Ace **GT-S5830**, codename cooper (not GT-S5830i / cooperve).
-- [x] Initial source provenance, architecture, build plan, release gates and non-destructive audit scripts added.
-- [x] KestrelHome launcher source added with Android 2.3-era intents, a dynamic app drawer, foreground-only clock refresh and direct Notes/Torch shortcuts.
-- [x] KestrelNotes offline notes app added; local SharedPreferences only, no network permission.
-- [x] KestrelTorch API 10 system app added; platform-signed, system UID, and writes newline-terminated control commands to the Cooper /dev/ledflash node so the original atoi()-based driver stops at the second byte.
-- [x] Lean Cooper product definition includes KestrelHome, KestrelNotes and KestrelTorch; removes the duplicate generic Torch app and unvalidated camera app/features.
-- [x] Cooper LED-flash kernel hardening patch added; it copies the userspace command with copy_from_user, accepts only 0/1, resets both GPIOs, waits 1 ms, then enables continuous mode with FLEN low.
-- [x] Cooper init permission patch added for root:system 0660 on /dev/ledflash.
-- [x] Camera HAL route identified: Gingerbread CameraService supports BOARD_USE_FROYO_LIBCAMERA; MSM7K Qualcomm HAL exports HAL_openCameraHardware and loads liboemcamera.so.
-- [x] Candidate Cooper BoardConfig patch and MSM7K HAL build patch added. They select the legacy camera service and enable the otherwise-disabled legacy HAL build.
-- [x] Offline stock blob extractor operates on an extracted stock /system tree, never ADB or the live handset. It includes the AR6000 driver/firmware and WLAN tools plus radio, camera, audio, GPS, sensor and Adreno payloads. It preserves stock libcamera.so as an optional reference only, excludes framework-owned camera libraries, and omits duplicate hostapd/egl.cfg and unused lights.msm7k destinations.
-- [x] CI checks app/product source, GNU Make package filtering, the pinned Cooper kernel/device tree, the pinned Gingerbread camera framework/MSM7K HAL, all four hardware patches and synthetic offline extraction.
-- [x] New GitHub Actions job compiles all three Kestrel Java applications against the Android 2.3.3/API 10 stub library using JDK 8. Both the push run [51985620065](https://github.com/bryte6595-del/kestrel-mobile/actions/runs/51985620065) and PR run [51985627327](https://github.com/bryte6595-del/kestrel-mobile/actions/runs/51985627327) passed, including the static source/hardware checks. This validates Java/API symbol compilation only: it does **not** package APKs, link Android resources, compile against the complete Gingerbread tree, or build a ROM.
-- [x] Standalone patched Cooper kernel compiled on GitHub Actions with the pinned Android ARM EABI GCC 4.4.3 toolchain. Run [51986325460](https://github.com/bryte6595-del/kestrel-mobile/actions/runs/51986325460) produced a 3,843,424-byte ARM little-endian Linux zImage and System.map; zImage SHA-256: `9fae82a711385631efe83120fbe4c8dbd9d10368545e6ea165ed8d952e44701c`. The LED hardening patch and modern-Perl build patch both applied. The link reported one section mismatch; verbose diagnostics and kernel module builds are being run before accepting the kernel for device integration. This is not a boot image or ROM and has not been tested on hardware.
-- [x] Latest branch CI: [GitHub Actions run 143](https://github.com/bryte6595-del/kestrel-mobile/actions/runs/51983391283), commit `bc844bade8646549375479b3f23174e0e16a2ee5`, **passed**. It completed shell syntax, app/product audit, pinned hardware source checkouts, camera/torch patch applicability, idempotent patch application, Makefile filtering and synthetic offline blob extraction. This is source validation, not an Android/ROM compilation or device test.
+- [x] Exact target fixed as Samsung Galaxy Ace GT-S5830, codename cooper. GT-S5830i / cooperve is a different hardware platform and is excluded.
+- [x] KestrelHome, KestrelNotes and KestrelTorch source exists and compiles against Android 2.3.3/API 10 stubs using JDK 8. This is Java/API compilation, not a complete APK/resource build.
+- [x] KestrelTorch is a platform-signed API 10 system app targeting /dev/ledflash. Its driver patch safely copies userspace input, accepts only 0/1, resets both GPIOs and sequences continuous mode.
+- [x] Cooper init permissions patch grants the system UID controlled access to /dev/ledflash.
+- [x] A fresh Cooper kernel build completed on GitHub Actions using the pinned Android ARM EABI GCC 4.4.3 toolchain. The workflow built zImage, System.map, vmlinux and 8 kernel modules. The verbose link log passed the explicit section-mismatch rejection check. Artifact: https://github.com/bryte6595-del/kestrel-mobile/actions/runs/51993247624/artifacts/17929902544 (48,912,719 bytes; expires 2027-01-09). This is a kernel artifact, not a boot image or ROM.
+- [x] API 10 app compilation, static checks and Cooper kernel build all passed in workflow run 51993247624.
+- [x] Canonical CM7.2 device source located and pinned: CyanogenMod/android_device_samsung_cooper, branch gb-release-7.2, commit 8e91f78ab783e6eeb8c62e4fb83750a5032134b7.
+- [x] Public historical Cooper vendor tree located and pinned: stu1705/android_samsung_vendor_cooper, commit 9f923fef59aa3839f6ac21ceb8865b779f7c7344. Its source tree contains RIL, camera, OMX, Adreno 200, GPS, lights, sensors, AR6000 Wi-Fi, Bluetooth firmware and helper binaries. This removes the stock-firmware download as a blocker for the first source build; the blobs remain proprietary and are referenced as an external dependency, not copied into Kestrel.
+- [x] Vendor makefile ordering bug identified: its PRODUCT_PACKAGES :=, PRODUCT_COPY_FILES := and DEVICE_PACKAGE_OVERLAYS := assignments erased inherited Gingerbread/device configuration. Kestrel now patches these to append operations.
+- [x] Kestrel product now explicitly retains essential phone, contacts, SMS, settings, browser, file manager, camera, Bluetooth, FM, Cooper graphics/audio/sensor modules and Kestrel apps, while removing the duplicate generic Torch and nonessential CM extras.
+- [x] Legacy camera source route is now selected by the mandatory Cooper BoardConfig patch, with the MSM7K HAL build patch and pinned vendor camera libraries. This is a source integration candidate only; it has not been compiled inside a complete Android tree or tested on the phone.
+- [x] Local repo manifest pins the CM7.2 platform base, canonical Cooper device tree, kernel source, MSM7K HAL, Gingerbread camera framework, external Cooper vendor payloads and Kestrel source. It uses a separate kestrel-github remote to avoid colliding with the base manifest's github remote.
+- [x] A draft PR containing the CM7.2/vendor rebuild integration is open: https://github.com/bryte6595-del/kestrel-mobile/pull/2. New CI runs are validating the vendor audit, product list and idempotent patch orchestration.
 
-- [x] Source-only optimization pass on branch `optimization/launcher-ux-and-audit`: KestrelHome shortcuts now scroll on small displays, clock refresh aligns to minute boundaries, and KestrelTorch keeps the display awake only while enabled and retries OFF after failed writes and preserves an explicit uncertain state rather than falsely claiming the LED is off. Regression checks and `docs/OPTIMIZATION_PASS_2026-12-26.md` added. These changes are not yet compiled or device-tested.
-- [x] Corrected the Cooper repo manifest to pin `vendor/kestrel` to reviewed commit `56ed40d8ab05c84d9364d481740820be11a0f72c` (which contains the optimization changes), and added an audit assertion so a stale Kestrel source pin fails CI. The manifest pin intentionally targets the reviewed parent commit, avoiding a self-referential manifest SHA.
-- [x] Replaced the minimal host probe with a read-only legacy build-host gate: checks 64-bit Linux, 16 GiB RAM, 150 GiB workspace headroom, Git, JDK 6, Python 2.6/2.7, GNU Make 3.81/3.82 and the `repo` tool. Added it to CI shell-syntax validation. This prevents an unsuitable host from proceeding to a costly source sync; it does not provision the host.
-- [x] Corrected the local Gingerbread manifest collision: the base manifest already defines `frameworks/base` and `hardware/msm7k`, so the Cooper local manifest now explicitly removes those defaults before adding the reviewed camera-compatible revisions. Added static regression assertions.
-- [x] Added `scripts/bootstrap-gingerbread.sh`: checks the legacy host before downloads, refuses a non-empty workspace, initializes the pinned Gingerbread manifest, installs the Cooper local manifest, syncs sources, applies reviewed patches and generates an immutable full-source lock. CI checks its shell syntax. The script has not yet been run on a suitable build host.
+## Remaining build and device gates
 
-## GitHub-only build constraint
+- [ ] Complete CI validation of the new vendor audit and product/patch integration.
+- [ ] Sync the complete pinned Gingerbread source tree in a suitable legacy build environment and freeze every project SHA.
+- [ ] Build/link all Kestrel APKs inside the exact Gingerbread tree and compile the legacy MSM7K camera HAL.
+- [ ] Verify proprietary binary dependencies and ABI against the chosen framework/HAL/kernel revisions.
+- [ ] Explicitly substitute the new Cooper kernel only after checking ramdisk, module ABI, Wi-Fi and storage modules.
+- [ ] Verify exact physical GT-S5830 partition sizes and boot/recovery constraints.
+- [ ] Produce clean system and recovery images, inspect sizes and contents, then create and sign a recovery ZIP.
+- [ ] Test boot, recovery/rollback, telephony, SMS, Wi-Fi, Bluetooth, audio, camera, torch, GPS, sensors, charging, storage and sleep/wake on a physical GT-S5830.
+- [ ] Record idle/load memory and battery behavior.
 
-- The repository is currently under a personal GitHub account. The free standard GitHub-hosted runner used for CI has 16 GiB RAM but only about 14 GB of SSD workspace, while the legacy build preflight requires 150 GiB free.
-- The current free runner is therefore suitable for source audits and smaller validation jobs, not the complete Gingerbread source sync and ROM build.
-- No paid runner, external build service or other billable infrastructure has been enabled. The build workflow must wait for an explicitly authorized suitable runner; no work is assigned to the user's PC.
+## Build-host constraint
 
-## Firmware research
+The free standard GitHub-hosted runner has about 14 GB of workspace, while the full legacy Android source sync/build requires roughly 150 GB free space plus a compatible 64-bit Linux/JDK/Python/Make environment. GitHub Actions is being used for source audits, API 10 app compilation and standalone kernel builds, not for pretending a full ROM fits on the runner. No paid runner, external build service or user's PC has been enabled.
 
-- Preferred candidate: Kenya/AFR GT-S5830 S5830JVKP2, Android 2.3.3, reported MD5 39a8f927950567e5ac03ff9911e98570.
-- Nigeria/ECT listings identify the same PDA/CSC build family, not a separate firmware version.
-- Alternative: unbranded GT-S5830 S5830DDKQ8, Android 2.3.6.
-- These are download-page findings only. No stock archive has yet been downloaded, checksum-verified or inspected.
+## Firmware and vendor provenance
 
-## Hardware findings
+A verified Ghana-specific GT-S5830 stock firmware package has not been found. The Kenya AFR S5830JVKP2 and Nigeria ECT listings are regional candidates from the same PDA/CSC family, not confirmed matches for a particular handset. They have not been downloaded, checksum-verified or inspected.
 
-- Cooper kernel source candidate has S5K4ECGX sensor support, the MSM camera stack, camera flash support and the ledflash character driver. Its Wi-Fi and storage module ABI still needs matching against the stock ar6000.ko and the device-tree fsr/sec_param modules.
-- The reference kernel defconfig enables CONFIG_MSM_CAMERA, CONFIG_S5K4ECGX_COOPER and CONFIG_MSM_CAMERA_FLASH, but disables CONFIG_MSM_CAMERA_V4L2. A generic V4L2 camera HAL is the wrong path.
-- The legacy Gingerbread camera service can use the old Qualcomm MSM7K HAL. The HAL expects liboemcamera.so from the matching stock firmware. This is a source-compatible route, not yet a compiled or hardware-verified camera.
-- The Cooper ledflash driver accepts ASCII 1 to set CAM_FLASH_ENSET high and 0 to clear ENSET and FLEN. Its old write path dereferenced a userspace pointer directly; Kestrel's patch hardens that path.
-- The /dev/ledflash node is assigned root:system in the original init script. Kestrel adds explicit group write permission for the system-UID torch app.
-- Candidate board settings report 8 MiB boot/recovery limits and a 512 MiB system image size. The latter is not proof of physical partition capacity; the 2 GiB userdata setting is also not physical-partition evidence.
-- BML/STL mapping is corroborated by a separate Cooper reference, but system/data/cache byte capacities remain unverified.
+The pinned third-party Cooper vendor project supplies the initial proprietary payload set, so stock firmware extraction is no longer required for the first baseline build. Stock firmware remains useful for independently checking blob versions and physical partition metadata. Vendor blob presence is not proof of runtime compatibility or redistribution rights.
 
-## Not yet verified
+## Safety decision
 
-- [ ] Exact-model stock firmware archive downloaded, checksum-verified and inspected.
-- [ ] Full Gingerbread platform source synced and all project revisions frozen in manifests/gingerbread-lock.xml.
-- [ ] Actual physical partition map and usable system capacity.
-- [ ] Complete device-tree dependency/source-history audit.
-- [ ] Stock proprietary blobs extracted offline and checked for ABI/dependency compatibility.
-- [ ] KestrelHome, KestrelNotes and KestrelTorch packaged as APKs and compiled/linked inside the exact Gingerbread tree (Java/API 10 source compilation alone has passed).
-- [ ] Cooper kernel section mismatch identified/reviewed and kernel modules compiled; the base zImage now compiles, but the linker warning remains under investigation.
-- [ ] Legacy MSM7K camera HAL compiled.
-- [ ] Clean repeatable ROM build in a pinned legacy environment.
-- [ ] Boot/recovery image sizes checked against verified physical limits.
-- [ ] Torch LED physically tested for on/off, app pause, reboot, current draw and thermal safety.
-- [ ] Camera preview, still capture, autofocus, flash and camera close/reopen tested on hardware.
-- [ ] Telephony, SMS, Wi-Fi, Bluetooth, audio, GPS, sensors, storage, charging and sleep/wake tested.
-- [ ] Idle and active memory measurements recorded.
-- [ ] Recovery and rollback tested without risking the current phone installation.
-
-## Current decision
-
-**Do not package or flash a release image yet.** KestrelTorch sends newline-terminated commands, so the original atoi()-based driver has a definite command terminator; the init patch grants the system app access. The kernel patch adds safe userspace copying and a reset delay, but the product still selects the device-tree prebuilt kernel until a patched kernel is built and explicitly selected as TARGET_PREBUILT_KERNEL. The legacy MSM7K camera HAL route and patches are source-validated, but still need stock blobs and a real build. CI does not compile Android, build a kernel, verify proprietary module ABIs or test the physical phone. The stock firmware archive is still missing, and the physical partition map remains unresolved. Keep the current phone installation untouched. The full ROM build requires a separate suitable 64-bit legacy build host; the Dell E6510 with 4 GB RAM is not suitable for a full build.
+**Do not package or flash a release image yet.** The kernel is built, but it is not integrated into a complete ROM. The CM7.2 source base, vendor payloads and camera route are now assembled in the manifest; full source compilation, image packaging, partition verification and physical device tests remain. Keep the existing phone installation untouched until all release gates pass.
