@@ -20,6 +20,7 @@ DEVICE="$ANDROID_TOP/device/samsung/cooper"
 KERNEL="$ANDROID_TOP/kernel/samsung/msm7x27"
 PLATFORM="$ANDROID_TOP/hardware/msm7k"
 FRAMEWORKS="$ANDROID_TOP/frameworks/base"
+VENDOR="$ANDROID_TOP/vendor/samsung/cooper"
 
 require_revision() {
     local repo="$1" expected="$2" label="$3"
@@ -50,6 +51,7 @@ require_revision "$DEVICE" "8e91f78ab783e6eeb8c62e4fb83750a5032134b7" "Cooper de
 require_revision "$KERNEL" "e1efa8d7e72b8d980f94eff9c6e0376ac6178772" "Cooper kernel candidate"
 require_revision "$PLATFORM" "3010bea5857a9b31bdf367e079c6ff00ce137158" "MSM7K hardware"
 require_revision "$FRAMEWORKS" "aa02ad1445e33fd3c5c7dd7715d78c27f73f63fb" "Gingerbread frameworks"
+require_revision "$VENDOR" "9f923fef59aa3839f6ac21ceb8865b779f7c7344" "Cooper proprietary vendor payloads"
 
 grep -q 'BOARD_USE_FROYO_LIBCAMERA' "$FRAMEWORKS/services/camera/libcameraservice/Android.mk" || fail "framework camera compatibility flag is missing"
 grep -q 'HAL_openCameraHardware(cameraId)' "$FRAMEWORKS/services/camera/libcameraservice/CameraService.cpp" || fail "framework legacy camera entry point is missing"
@@ -59,6 +61,7 @@ apply_patch "$DEVICE" "$ROOT/device/patches/0001-cooper-ledflash-permissions.pat
 apply_patch "$DEVICE" "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" "Cooper legacy camera BoardConfig"
 apply_patch "$KERNEL" "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" "Cooper LED-flash kernel hardening"
 apply_patch "$PLATFORM" "$ROOT/platform/patches/0001-msm7k-build-legacy-camera-hal.patch" "MSM7K legacy camera HAL build"
+apply_patch "$VENDOR" "$ROOT/device/vendor/patches/0001-preserve-inherited-product-values.patch" "Cooper vendor makefile inheritance fix"
 
 echo
 if [[ "$CHECK_ONLY" == "1" ]]; then
@@ -67,5 +70,6 @@ else
     echo "All Kestrel Cooper source patches applied."
 fi
 echo "IMPORTANT: the product still defaults to the device tree's prebuilt kernel."
-echo "The patched kernel must be compiled and explicitly selected as TARGET_PREBUILT_KERNEL before the torch hardening patch is active."
+echo "The patched kernel must be compiled and explicitly selected as TARGET_PREBUILT_KERNEL before the torch hardening patch is active.
+The Cooper vendor makefile patch preserves the inherited CM7.2 packages and copy files."
 echo "No ROM was built and no phone was modified."
