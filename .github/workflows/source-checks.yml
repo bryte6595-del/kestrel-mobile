@@ -122,7 +122,6 @@ jobs:
         run: bash scripts/compile-apps-api10.sh
 
   cooper-kernel-build:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -169,7 +168,13 @@ jobs:
           export SUBARCH=arm
           export CROSS_COMPILE=arm-eabi-
           make -C kernel ARCH=arm cyanogenmod_cooper_defconfig
-          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j2 zImage
+          set -o pipefail
+          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y V=1 -j2 zImage 2>&1 | tee "$RUNNER_TEMP/cooper-kernel-zimage.log"
+          if grep -Eq 'Found [1-9][0-9]* section mismatch' "$RUNNER_TEMP/cooper-kernel-zimage.log"; then
+            echo "ERROR: kernel link contains section mismatches; refusing to publish a device candidate."
+            grep -n -B3 -A5 'section mismatch' "$RUNNER_TEMP/cooper-kernel-zimage.log" || true
+            exit 1
+          fi
           test -s kernel/arch/arm/boot/zImage
           file kernel/arch/arm/boot/zImage
           cp kernel/.config kernel/kestrel.config
@@ -186,5 +191,6 @@ jobs:
             kernel/System.map
             kernel/vmlinux
             kernel/**/*.ko
+            ${{ runner.temp }}/cooper-kernel-zimage.log
           if-no-files-found: error
           retention-days: 14
