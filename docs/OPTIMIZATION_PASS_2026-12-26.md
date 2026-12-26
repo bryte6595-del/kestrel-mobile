@@ -16,13 +16,13 @@ This pass deliberately changes only low-risk application behavior and static reg
 ### KestrelTorch
 
 - Removed the unconditional keep-screen-on flag. The display is kept awake only while the torch is confirmed enabled, reducing unnecessary battery drain while the torch screen is idle/off.
-- If enabling the LED reports an I/O failure, the app now attempts a best-effort OFF write before reporting failure and releases the keep-screen-on flag.
+- If an LED write reports an I/O failure, the app retries OFF before claiming the light is disabled. If OFF cannot be confirmed, it preserves an explicit uncertain/on state, keeps the display awake and makes the next tap retry OFF rather than accidentally issuing another ON command.
 - Kept the existing behavior that switches the LED off when the activity leaves the foreground.
 
 ### Static regression audit
 
 - Added checks that the launcher retains scrollable shortcuts and minute-aligned clock scheduling.
-- Added checks for torch failure cleanup and conditional screen-on behavior.
+- Added checks for torch failure cleanup, explicit uncertain-state handling and conditional screen-on behavior.
 
 ## Validation status
 
