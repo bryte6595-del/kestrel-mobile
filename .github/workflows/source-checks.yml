@@ -165,9 +165,10 @@ jobs:
           export SUBARCH=arm
           export CROSS_COMPILE=arm-eabi-
           make -C kernel ARCH=arm cyanogenmod_cooper_defconfig
-          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" -j2 zImage
+          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j2 zImage
           test -s kernel/arch/arm/boot/zImage
           file kernel/arch/arm/boot/zImage
+          cp kernel/.config kernel/kestrel.config
           "${CROSS_COMPILE}readelf" -h kernel/vmlinux | grep -E 'Class:.*ELF32|Machine:.*ARM'
       - name: Upload Cooper kernel build outputs
         uses: actions/upload-artifact@v4
@@ -175,7 +176,8 @@ jobs:
           name: kestrel-cooper-kernel-${{ github.sha }}
           path: |
             kernel/arch/arm/boot/zImage
-            kernel/.config
+            kernel/kestrel.config
             kernel/System.map
+            kernel/vmlinux
           if-no-files-found: error
           retention-days: 14
