@@ -32,8 +32,9 @@ for app in KestrelHome KestrelNotes KestrelTorch; do
     }
     mkdir -p "$output_dir"
     echo "Compiling $app against Android 2.3.3 / API 10..."
+    # Retain Java SE classes from JDK 8 while adding Android API 10 stubs.
     javac -Xlint:-options -source 7 -target 7 \
-        -bootclasspath "$ANDROID_API_JAR" \
+        -bootclasspath "$JAVA_HOME/jre/lib/rt.jar:$ANDROID_API_JAR" \
         -d "$output_dir" "${sources[@]}"
     echo "PASS: $app Java sources compile against API 10"
 done
