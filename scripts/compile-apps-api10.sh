@@ -6,10 +6,18 @@ CACHE_DIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/kestrel-api10"
 ANDROID_API_JAR="${ANDROID_API_JAR:-$CACHE_DIR/android-2.3.3.jar}"
 ANDROID_API_URL="https://repo.maven.apache.org/maven2/com/google/android/android/2.3.3/android-2.3.3.jar"
 
+valid_android_jar() {
+    local jar_file="$1"
+    local listing="$jar_file.list"
+    jar tf "$jar_file" > "$listing" 2>/dev/null || return 1
+    grep -q '^android/app/Activity.class$' "$listing" &&
+        grep -q '^android/os/Bundle.class$' "$listing"
+}
+
 mkdir -p "$CACHE_DIR"
 if [[ ! -s "$ANDROID_API_JAR" ]]; then
     temporary_jar="$ANDROID_API_JAR.download"
-    trap 'rm -f "$temporary_jar"' EXIT
+    trap 'rm -f "$temporary_jar" "$temporary_jar.list"' EXIT
     mirrors=(
         "$ANDROID_API_URL"
         "https://repo1.maven.org/maven2/com/google/android/android/2.3.3/android-2.3.3.jar"
@@ -21,25 +29,26 @@ if [[ ! -s "$ANDROID_API_JAR" ]]; then
     for mirror in "${mirrors[@]}"; do
         echo "Fetching Android API 10 stubs from $mirror"
         if curl --fail --location --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 "$mirror" --output "$temporary_jar" &&
-           jar tf "$temporary_jar" | grep -q '^android/app/Activity.class$' &&
-           jar tf "$temporary_jar" | grep -q '^android/os/Bundle.class$'; then
+           valid_android_jar "$temporary_jar"; then
             downloaded=1
             break
         fi
-        rm -f "$temporary_jar"
+        rm -f "$temporary_jar" "$temporary_jar.list"
     done
     [[ "$downloaded" == "1" ]] || {
         echo "ERROR: could not fetch a valid Android 2.3.3/API 10 android.jar from any configured mirror" >&2
         exit 1
     }
     mv "$temporary_jar" "$ANDROID_API_JAR"
+    rm -f "$temporary_jar.list"
     trap - EXIT
 fi
 
-jar tf "$ANDROID_API_JAR" | grep -q '^android/app/Activity.class$' || {
+valid_android_jar "$ANDROID_API_JAR" || {
     echo "ERROR: Android API 10 android.jar is invalid" >&2
     exit 1
 }
+rm -f "$ANDROID_API_JAR.list"
 
 for app in KestrelHome KestrelNotes KestrelTorch; do
     source_dir="$ROOT/apps/$app/src"
