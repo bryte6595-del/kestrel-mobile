@@ -8,6 +8,11 @@
            remote="github"
            revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
 
+  <!-- The Gingerbread default manifest already checks out these projects at the same paths.
+       Remove the defaults before replacing them with the reviewed camera-compatible revisions. -->
+  <remove-project name="CM-Archive/android_frameworks_base" />
+  <remove-project name="CM-Archive/android_hardware_msm7k" />
+
   <!-- Pin the legacy camera service and Qualcomm MSM7K HAL used by patches. -->
   <project name="CM-Archive/android_frameworks_base"
            path="frameworks/base"
