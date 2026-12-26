@@ -1,0 +1,40 @@
+#!/system/bin/sh
+# Kestrel's Cooper WLAN MAC setup helper.
+# get_macaddrs writes /data/.nvmac.info from the Samsung RIL property.
+# If no valid address is available, leave the driver-provided address untouched.
+
+MAC_FILE=/data/.nvmac.info
+MAC=""
+
+# Give the RIL helper time to publish the factory Wi-Fi address.
+i=0
+while [ ! -s "$MAC_FILE" ] && [ "$i" -lt 20 ]; do
+    sleep 1
+    i=$((i + 1))
+done
+
+if [ -s "$MAC_FILE" ]; then
+    MAC="$(tr -d '\r\n ' < "$MAC_FILE")"
+fi
+if [ -z "$MAC" ]; then
+    MAC="$(getprop ril.wifi_macaddr)"
+fi
+
+case "$MAC" in
+    [0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f]:[0-9A-Fa-f][0-9A-Fa-f])
+        ;;
+    *)
+        exit 0
+        ;;
+esac
+
+case "$MAC" in
+    00:00:00:00:00:00|FF:FF:FF:FF:FF:FF|ff:ff:ff:ff:ff:ff)
+        exit 0
+        ;;
+esac
+
+# The init action starts this helper only after the AR6000 driver reports ready.
+[ -e /sys/class/net/wlan0 ] || exit 0
+/system/bin/ifconfig wlan0 hw ether "$MAC" >/dev/null 2>&1
+exit 0
