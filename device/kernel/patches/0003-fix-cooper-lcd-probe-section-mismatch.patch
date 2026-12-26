@@ -18,7 +18,7 @@ new mode 100755
 index 0000000..0000000
 --- a/drivers/video/msm/lcdc_s6d16a0x_cooper.c
 +++ b/drivers/video/msm/lcdc_s6d16a0x_cooper.c
-@@ -862,5 +862,5 @@
+@@ -862,4 +862,4 @@
  #endif
  
 -static int __init s6d16a0x_probe(struct platform_device *pdev)
