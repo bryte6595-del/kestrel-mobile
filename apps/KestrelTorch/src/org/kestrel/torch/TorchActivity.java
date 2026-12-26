@@ -111,18 +111,26 @@ public final class TorchActivity extends Activity {
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             }
         } catch (IOException error) {
-            // A failed enable may have partially reached the driver. Make a
-            // best-effort OFF write and never keep the display awake on failure.
-            if (turnOn) {
-                try {
-                    writeDevice(false);
-                } catch (IOException ignored) {
-                }
+            // A failed write may have partially reached the driver. Retry OFF
+            // before claiming the LED is disabled.
+            boolean offConfirmed = false;
+            try {
+                writeDevice(false);
+                offConfirmed = true;
+            } catch (IOException ignored) {
             }
-            enabled = false;
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            status.setText("Flash hardware is unavailable");
-            toggle.setText("TRY AGAIN");
+
+            enabled = !offConfirmed;
+            if (enabled) {
+                // Keep the activity awake and make the next tap an OFF retry.
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                status.setText("Torch may still be on. Tap to retry OFF.");
+                toggle.setText("TURN OFF");
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                status.setText("Flash hardware is unavailable");
+                toggle.setText("TRY AGAIN");
+            }
         }
     }
 
