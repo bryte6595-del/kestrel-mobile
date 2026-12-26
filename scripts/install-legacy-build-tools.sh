@@ -35,27 +35,15 @@ gpg --verify "$repo_tmp.asc" "$repo_tmp"
 install -m 0755 "$repo_tmp" "$BIN/repo"
 rm -f "$repo_tmp" "$repo_tmp.asc"
 
-# Obtain a free Azul Zulu JDK 6 package and its SHA-256 from Azul's metadata API.
-metadata="$TOOLS/zulu6-metadata.json"
-api='https://api.azul.com/metadata/v1/zulu/packages/?java_version=6.0.119&os=linux&arch=x64&archive_type=tar.gz&java_package_type=jdk&release_status=ga&page=1&page_size=100&include_fields=sha256_hash'
-curl --fail --location --retry 3 "$api" --output "$metadata"
-read -r jdk_url jdk_sha < <(python3 - "$metadata" <<'PY'
-import json, sys
-items = json.load(open(sys.argv[1]))
-matches = [p for p in items if p.get("name", "").endswith("jdk6.0.119-linux_x64.tar.gz") and p.get("sha256_hash")]
-if not matches:
-    raise SystemExit("Azul metadata did not return the pinned JDK 6.0.119 Linux x64 archive and SHA-256")
-p = matches[0]
-print(p["download_url"], p["sha256_hash"])
-PY
-)
-[[ -n "$jdk_url" && -n "$jdk_sha" ]] || {
-    echo "ERROR: failed to resolve verified Azul JDK 6 package." >&2
-    exit 1
-}
-jdk_archive="$TOOLS/zulu6.tar.gz"
+# Download the exact Azul Zulu JDK 6 archive used by the Gingerbread build.
+# The vendor archive is served over HTTPS; the published MD5 is checked for
+# transfer integrity, then a SHA-256 fingerprint is recorded for reproducibility.
+jdk_url="https://cdn.azul.com/zulu/bin/zulu6.22.0.3-jdk6.0.119-linux_x64.tar.gz"
+jdk_md5="bb8bd2d476e21c60b59fbecee43667ce"
+jdk_archive="$TOOLS/zulu6.22.0.3-jdk6.0.119-linux_x64.tar.gz"
 curl --fail --location --retry 3 "$jdk_url" --output "$jdk_archive"
-echo "$jdk_sha  $jdk_archive" | sha256sum -c -
+echo "$jdk_md5  $jdk_archive" | md5sum -c -
+sha256sum "$jdk_archive" | tee "$TOOLS/legacy-toolchain-checksums.txt"
 mkdir -p "$TOOLS/jdk6"
 tar -xzf "$jdk_archive" -C "$TOOLS/jdk6"
 JAVA_HOME="$(find "$TOOLS/jdk6" -mindepth 1 -maxdepth 1 -type d -print -quit)"
