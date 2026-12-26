@@ -23,6 +23,7 @@ bash "$SCRIPT_DIR/preflight.sh" "$ANDROID_ROOT"
 
 command -v repo >/dev/null 2>&1 || fail "repo tool is missing"
 command -v git >/dev/null 2>&1 || fail "git is missing"
+command -v python3 >/dev/null 2>&1 || fail "python3 is required by the source-lock verification step"
 
 PLATFORM_MANIFEST_URL="https://github.com/CM-Archive/android"
 PLATFORM_MANIFEST_REVISION="190a9db7d6675f29e50e81b2640a0c805c0f42c6"
