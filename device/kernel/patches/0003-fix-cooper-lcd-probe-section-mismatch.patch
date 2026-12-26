@@ -13,9 +13,14 @@ this_driver.probe.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/drivers/video/msm/lcdc_s6d16a0x_cooper.c b/drivers/video/msm/lcdc_s6d16a0x_cooper.c
-index 0000000..0000000 100644
+old mode 100755
+new mode 100755
+index 0000000..0000000
 --- a/drivers/video/msm/lcdc_s6d16a0x_cooper.c
 +++ b/drivers/video/msm/lcdc_s6d16a0x_cooper.c
-@@ -864,1 +864,1 @@
+@@ -862,5 +862,5 @@
+ #endif
+ 
 -static int __init s6d16a0x_probe(struct platform_device *pdev)
 +static int s6d16a0x_probe(struct platform_device *pdev)
+ {
