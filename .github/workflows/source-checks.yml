@@ -82,9 +82,9 @@ jobs:
           MAKE
           make -f /tmp/kestrel-product-test.mk --no-print-directory > /tmp/kestrel-product-test.out
           cat /tmp/kestrel-product-test.out
-          grep -Eq 'PACKAGES=.*Phone.*KestrelHome.*KestrelNotes.*KestrelTorch' /tmp/kestrel-product-test.out
+          grep -Eq 'PACKAGES=.*Phone.*Browser.*Camera.*toggleshutter.*KestrelHome.*KestrelNotes.*KestrelTorch' /tmp/kestrel-product-test.out
           grep -q 'keep.conf:system/etc/keep.conf' /tmp/kestrel-product-test.out
-          ! grep -Eq '(^|[[:space:]])(Camera|Torch|SamsungServiceMode|toggleshutter)([[:space:]]|$)' /tmp/kestrel-product-test.out
+          ! grep -Eq '(^|[[:space:]])(Torch|SamsungServiceMode|ADWLauncher|LiveWallpapers)([[:space:]]|$)' /tmp/kestrel-product-test.out
       - name: Test offline blob extractor with synthetic files
         run: |
           set -eu
