@@ -24,6 +24,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     exit 1
 }
 ln -sf /usr/bin/python2.7 "$BIN/python2"
+ln -sf /usr/bin/python2.7 "$BIN/python"
 
 # Install the official Google repo launcher with its published checksum.
 repo_tmp="$TOOLS/repo.download"
