@@ -58,11 +58,12 @@ jobs:
         run: bash scripts/audit-cooper-hardware.sh third_party/cooper-kernel third_party/cooper-device third_party/msm7k-hardware third_party/gingerbread-frameworks
       - name: Test idempotent patch orchestration
         run: |
-          mkdir -p /tmp/kestrel-android-tree/device/samsung /tmp/kestrel-android-tree/kernel/samsung /tmp/kestrel-android-tree/hardware /tmp/kestrel-android-tree/frameworks
+          mkdir -p /tmp/kestrel-android-tree/device/samsung /tmp/kestrel-android-tree/kernel/samsung /tmp/kestrel-android-tree/hardware /tmp/kestrel-android-tree/frameworks /tmp/kestrel-android-tree/vendor/samsung
           ln -s "$PWD/third_party/cooper-device" /tmp/kestrel-android-tree/device/samsung/cooper
           ln -s "$PWD/third_party/cooper-kernel" /tmp/kestrel-android-tree/kernel/samsung/msm7x27
           ln -s "$PWD/third_party/msm7k-hardware" /tmp/kestrel-android-tree/hardware/msm7k
           ln -s "$PWD/third_party/gingerbread-frameworks" /tmp/kestrel-android-tree/frameworks/base
+          ln -s "$PWD/third_party/cooper-vendor" /tmp/kestrel-android-tree/vendor/samsung/cooper
           bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree
           bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree --check
       - name: Parse and test product Makefile filtering
