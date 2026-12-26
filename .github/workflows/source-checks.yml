@@ -153,6 +153,10 @@ jobs:
         run: |
           git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
           git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
+      - name: Apply modern Perl compatibility patch for legacy kernel scripts
+        run: |
+          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
+          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
       - name: Configure and compile Cooper kernel
         run: |
           set -euo pipefail
