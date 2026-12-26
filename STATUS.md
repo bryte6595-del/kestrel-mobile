@@ -22,7 +22,8 @@ Last updated: 2026-12-26
 - [x] Previous standalone Cooper kernel build produced a valid ARM zImage and 8 modules with no section mismatch warning. That first artifact used the kernel source's default localversion and is **not** the kernel selected for the current integrated product because its vermagic did not match the proprietary modules.
 - [x] API 10 app compilation passed again in workflow run 51995512542.
 - [x] Static source, vendor payload, camera patch applicability, idempotent patch orchestration and product Makefile tests passed in workflow run 51995512542.
-- [ ] New shared kernel build script is being wired into CI. It must prove the patched module release string, zImage build, section-mismatch check and freshly built CIFS module before it is accepted.
+- [ ] New shared kernel build script is being validated in CI. It must prove the patched module release string, zImage build, section-mismatch check and freshly built CIFS module before it is accepted.
+- [ ] A full Gingerbread ROM build job is enabled on push events. It reclaims runner disk, installs verified legacy JDK 6 / Python 2.7 / GNU Make 3.81, shallow-syncs the pinned CM7.2 tree and attempts `make otapackage`; it has not yet completed.
 - [ ] Draft integration PR: https://github.com/bryte6595-del/kestrel-mobile/pull/2
 
 ## Remaining ROM and device gates
