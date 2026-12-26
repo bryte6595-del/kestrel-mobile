@@ -1,0 +1,57 @@
+# CM7.2 Cooper baseline and vendor recovery
+
+## Why this baseline
+
+Kestrel targets the Samsung Galaxy Ace GT-S5830 (cooper), not the GT-S5830i (cooperve). The historical CyanogenMod 7.2 Cooper tree is an exact-model Gingerbread/API 10 base. Its device tree is pinned at:
+
+- Repository: https://github.com/CyanogenMod/android_device_samsung_cooper
+- Branch: gb-release-7.2
+- Commit: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
+
+The tree includes Cooper-specific product configuration, init scripts, key layouts, audio, graphics, Bluetooth integration, camera shutter utility, recovery files and a device kernel prebuilt. Its BoardConfig uses MSM7K, ARMv6/VFP, Adreno 200, AR6000 Wi-Fi and Cooper partition definitions. It sets USE_CAMERA_STUB := true, so camera operation is not established by this baseline alone.
+
+## Vendor payload alternative found
+
+A public historical GT-S5830 vendor repository is available:
+
+- Repository: https://github.com/stu1705/android_samsung_vendor_cooper
+- Branch: master
+- Pinned commit: 9f923fef59aa3839f6ac21ceb8865b779f7c7344
+- Vendor makefiles: cooper-vendor.mk and cooper-vendor-blobs.mk
+- Payload directory: proprietary/
+
+The checked tree contains non-empty payloads for:
+- Samsung RIL: libsec-ril.so, libsecril-client.so, libril.so
+- Camera stack: libcamera.so, libcamera_client.so, libcameraservice.so, liboemcamera.so, JPEG/ISP support libraries
+- Qualcomm multimedia / OMX decoders and encoders
+- Adreno 200 EGL/GLES libraries and firmware
+- MSM7K GPS and lights HALs, sensors HAL
+- Atheros AR6000 Wi-Fi kernel module and firmware
+- Broadcom BCM2049 Bluetooth firmware and hostapd/GPS helper binaries
+
+This removes the stock-firmware download as a hard blocker for the first source build. The vendor tree is already arranged at the path expected by the Cooper product makefiles: vendor/samsung/cooper. The new source audit checks the important files and makefile copy rules.
+
+IMPORTANT: these are proprietary historical binaries in a third-party public repository. Kestrel references them as an external pinned dependency; it does not copy them into this repository or claim redistribution rights. Their presence is not proof that each binary matches every target ROM revision. Keep the source and blob provenance visible.
+
+## Current integration issues
+
+1. device_cooper.mk inherits the vendor makefile if present, so the pinned vendor project is now available at the expected path.
+2. The Cooper device BoardConfig enables a camera stub. The vendor camera blobs alone do not replace the missing compatible open-source camera HAL and framework wiring.
+3. The device tree selects its own prebuilt kernel by default. Kestrel's separately compiled kernel must be explicitly substituted only after verifying its config, module ABI, ramdisk assumptions and partition header expectations.
+4. The device configuration advertises autofocus/flash camera permissions even though the camera stub is enabled. Kestrel's product removes those declarations until the camera path is actually enabled.
+5. Device-tree Wi-Fi config expects /system/wifi/ar6000.ko; the vendor payload and makefile provide that path. This is a source-level consistency match, not a successful Wi-Fi test.
+
+## Next build gates
+
+- Sync the pinned Gingerbread platform, Cooper device tree, vendor payload, kernel, and Kestrel source.
+- Run scripts/audit-cooper-vendor.sh vendor/samsung/cooper.
+- Apply Cooper kernel/device/HAL patches and run the existing patch applicability audit.
+- Resolve the camera stub and kernel substitution before producing a release image.
+- Build baseline system and recovery images in a suitable large legacy build environment.
+- Inspect image sizes against exact GT-S5830 partition capacities.
+- Package a recovery ZIP only after update-script, file-list, signing, and recovery compatibility checks.
+- Require a physical GT-S5830 boot test before describing the image as operational.
+
+## What this does not claim
+
+No complete Android ROM has been compiled, no recovery ZIP has been produced, and no physical phone has been tested. A successful Cooper kernel build is a prerequisite, not a substitute for those milestones.
