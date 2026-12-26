@@ -48,7 +48,7 @@ grep -q 'vendor/samsung/cooper-qmuxd/proprietary/qmuxd:system/bin/qmuxd' "$PRODU
 grep -q 'device/samsung/gio/prebuilt/wmiconfig:system/bin/wmiconfig' "$PRODUCT" || fail "product does not use compatible wmiconfig"
 grep -q 'PRODUCT_PACKAGES.*wlan_mac\|    wlan_mac' "$PRODUCT" || fail "product does not install Kestrel wlan_mac helper"
 copy_rules="$(sed -n '/^PRODUCT_COPY_FILES +=/,$p' "$PRODUCT")"
-! printf '%s\\n' "$copy_rules" | grep -q 'wlan_tool:system/bin/wlan_tool' || fail "product still packages the empty wlan_tool placeholder"
+! printf '%s\n' "$copy_rules" | grep -q 'wlan_tool:system/bin/wlan_tool' || fail "product still packages the empty wlan_tool placeholder"
 pass "Kestrel product replaces empty Cooper Wi-Fi/radio placeholders"
 
 echo "PASS: alternate Cooper radio/Wi-Fi payload audit complete."
