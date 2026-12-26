@@ -120,3 +120,57 @@ jobs:
           java-version: '8'
       - name: Compile Kestrel apps against Android 2.3.3 (API 10)
         run: bash scripts/compile-apps-api10.sh
+
+  cooper-kernel-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Kestrel build definitions and patches
+        uses: actions/checkout@v4
+      - name: Checkout pinned Cooper kernel source
+        uses: actions/checkout@v4
+        with:
+          repository: androidarmv6/android_kernel_samsung_msm7x27
+          ref: e1efa8d7e72b8d980f94eff9c6e0376ac6178772
+          path: kernel
+          fetch-depth: 1
+      - name: Install legacy toolchain runtime dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y libc6-i386 lib32z1 zlib1g:i386
+      - name: Download pinned Android ARM EABI 4.4.3 toolchain
+        run: |
+          set -euo pipefail
+          url="https://android.googlesource.com/platform/prebuilt/+archive/6c89c6601a699707500003b782406482c4c3050b/linux-x86/toolchain/arm-eabi-4.4.3.tar.gz"
+          mkdir -p "$RUNNER_TEMP/arm-eabi-4.4.3"
+          curl --fail --location --retry 3 "$url" -o "$RUNNER_TEMP/arm-eabi-4.4.3.tar.gz"
+          tar -xzf "$RUNNER_TEMP/arm-eabi-4.4.3.tar.gz" -C "$RUNNER_TEMP/arm-eabi-4.4.3"
+          test -x "$RUNNER_TEMP/arm-eabi-4.4.3/bin/arm-eabi-gcc"
+          echo "$RUNNER_TEMP/arm-eabi-4.4.3/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/arm-eabi-4.4.3/bin/arm-eabi-gcc" --version
+      - name: Apply Kestrel Cooper LED driver hardening patch
+        run: |
+          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
+          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
+      - name: Configure and compile Cooper kernel
+        run: |
+          set -euo pipefail
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=arm-eabi-
+          make -C kernel ARCH=arm cyanogenmod_cooper_defconfig
+          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" -j2 zImage
+          test -s kernel/arch/arm/boot/zImage
+          file kernel/arch/arm/boot/zImage
+          "${CROSS_COMPILE}readelf" -h kernel/vmlinux | grep -E 'Class:.*ELF32|Machine:.*ARM'
+      - name: Upload Cooper kernel build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kestrel-cooper-kernel-${{ github.sha }}
+          path: |
+            kernel/arch/arm/boot/zImage
+            kernel/.config
+            kernel/System.map
+          if-no-files-found: error
+          retention-days: 14
