@@ -18,6 +18,8 @@ Last updated: 2026-12-21
 - [x] CI checks app/product source, GNU Make package filtering, the pinned Cooper kernel/device tree, the pinned Gingerbread camera framework/MSM7K HAL, all four hardware patches and synthetic offline extraction.
 - [x] Latest expanded CI pass: **50851969198**, commit **e5ef0c6c7d155864a3524cda0c2d267a5a540a07**. It passed shell syntax, app/product static audit, all pinned hardware-source checks, all hardware patch applicability checks, idempotent patch application, GNU Make filtering and synthetic offline extraction. This validates source consistency only, not compilation or physical hardware.
 
+- [x] Source-only optimization pass on branch `optimization/launcher-ux-and-audit`: KestrelHome shortcuts now scroll on small displays, clock refresh aligns to minute boundaries, and KestrelTorch keeps the display awake only while enabled and attempts a best-effort OFF after failed enable. Regression checks and `docs/OPTIMIZATION_PASS_2026-12-26.md` added. These changes are not yet compiled or device-tested; see the optimization branch CI run before merge.
+
 ## Firmware research
 
 - Preferred candidate: Kenya/AFR GT-S5830 S5830JVKP2, Android 2.3.3, reported MD5 39a8f927950567e5ac03ff9911e98570.
