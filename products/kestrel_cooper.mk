@@ -65,16 +65,23 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     KestrelHome \
     KestrelNotes \
-    KestrelTorch
+    KestrelTorch \
+    wlan_mac
 
 # Replace the device-tree CIFS module with the one built alongside the Kestrel kernel.
 # TUN is built into this kernel config, so do not ship/load the stale tun.ko.
 PRODUCT_COPY_FILES := $(filter-out \
     device/samsung/cooper/prebuilt/cifs.ko:system/lib/modules/cifs.ko \
-    device/samsung/cooper/prebuilt/tun.ko:system/lib/modules/tun.ko, \
+    device/samsung/cooper/prebuilt/tun.ko:system/lib/modules/tun.ko \
+    vendor/samsung/cooper/proprietary/bin/qmuxd:system/bin/qmuxd \
+    vendor/samsung/cooper/proprietary/bin/wlan_mac:system/bin/wlan_mac \
+    vendor/samsung/cooper/proprietary/bin/wlan_tool:system/bin/wlan_tool \
+    vendor/samsung/cooper/proprietary/bin/wmiconfig:system/bin/wmiconfig, \
     $(PRODUCT_COPY_FILES))
 PRODUCT_COPY_FILES += \
-    kernel/samsung/msm7x27/fs/cifs/cifs.ko:system/lib/modules/cifs.ko
+    kernel/samsung/msm7x27/fs/cifs/cifs.ko:system/lib/modules/cifs.ko \
+    vendor/samsung/cooper-qmuxd/proprietary/qmuxd:system/bin/qmuxd \
+    device/samsung/gio/prebuilt/wmiconfig:system/bin/wmiconfig
 
 # The Cooper legacy camera HAL is enabled by the mandatory Kestrel device and
 # framework patches. Keep the device tree's camera/autofocus/flash permissions.
