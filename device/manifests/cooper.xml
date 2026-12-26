@@ -56,5 +56,5 @@
   <project name="bryte6595-del/kestrel-mobile"
            path="vendor/kestrel"
            remote="kestrel-github"
-           revision="8cfa2b18968b792cdfe059cfdbaedd2b4de29163" />
+           revision="958c7cbe4df0fd9ddf8cadd0b678f8a8d8d7c5a1" />
 </manifest>
