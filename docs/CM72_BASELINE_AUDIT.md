@@ -8,7 +8,7 @@ Kestrel targets the Samsung Galaxy Ace GT-S5830 (cooper), not the GT-S5830i (coo
 - Branch: gb-release-7.2
 - Commit: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
 
-The tree includes Cooper-specific product configuration, init scripts, key layouts, audio, graphics, Bluetooth integration, camera shutter utility, recovery files and a device kernel prebuilt. Its BoardConfig uses MSM7K, ARMv6/VFP, Adreno 200, AR6000 Wi-Fi and Cooper partition definitions. It sets USE_CAMERA_STUB := true, so camera operation is not established by this baseline alone.
+The tree includes Cooper-specific product configuration, init scripts, key layouts, audio, graphics, Bluetooth integration, camera shutter utility, recovery files and a device kernel prebuilt. Its BoardConfig uses MSM7K, ARMv6/VFP, Adreno 200, AR6000 Wi-Fi and Cooper partition definitions. The unmodified upstream BoardConfig sets USE_CAMERA_STUB := true. Kestrel's mandatory device patch changes this to false and selects the legacy Froyo-era Qualcomm camera service path, while a separate MSM7K patch builds the legacy camera HAL. That is a source integration candidate, not proof of working camera hardware.
 
 ## Vendor payload alternative found
 
@@ -36,10 +36,10 @@ IMPORTANT: these are proprietary historical binaries in a third-party public rep
 ## Current integration issues
 
 1. device_cooper.mk inherits the vendor makefile if present, so the pinned vendor project is now available at the expected path.
-2. The Cooper device BoardConfig enables a camera stub. The vendor camera blobs alone do not replace the missing compatible open-source camera HAL and framework wiring.
+2. The upstream BoardConfig defaults to a camera stub. Kestrel's patch switches to the legacy Qualcomm camera path and builds the MSM7K HAL; both patches must apply and compile. The camera still needs physical preview, capture, autofocus and flash testing.
 3. The device tree selects its own prebuilt kernel by default. Kestrel's separately compiled kernel must be explicitly substituted only after verifying its config, module ABI, ramdisk assumptions and partition header expectations.
-4. The device configuration advertises autofocus/flash camera permissions even though the camera stub is enabled. Kestrel's product removes those declarations until the camera path is actually enabled.
-5. Device-tree Wi-Fi config expects /system/wifi/ar6000.ko; the vendor payload and makefile provide that path. This is a source-level consistency match, not a successful Wi-Fi test.
+4. Kestrel now retains the Cooper autofocus/flash feature declarations and Camera app because the camera-stub switch is part of the mandatory patch set. If camera HAL compilation or device tests fail, those declarations must be removed again.
+5. The historical vendor product makefile used PRODUCT_PACKAGES := and PRODUCT_COPY_FILES := mid-way through device inheritance, which erased accumulated CM7.2 packages and copy rules. Kestrel now applies a small vendor patch converting those assignments to append operations, then explicitly restores the essential Cooper packages. Device-tree Wi-Fi config expects /system/wifi/ar6000.ko; the vendor payload and makefile provide that path. This is a source-level consistency match, not a successful Wi-Fi test.
 
 ## Next build gates
 
