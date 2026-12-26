@@ -31,7 +31,7 @@ jobs:
       - name: Checkout pinned Cooper device tree
         uses: actions/checkout@v4
         with:
-          repository: LineageOS/android_device_samsung_cooper
+          repository: CyanogenMod/android_device_samsung_cooper
           ref: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
           path: third_party/cooper-device
       - name: Checkout pinned Cooper proprietary vendor payloads
