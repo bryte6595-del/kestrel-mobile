@@ -69,6 +69,8 @@ grep -q 'LineageOS/android_device_samsung_cooper' "$ROOT/device/manifests/cooper
 grep -q 'androidarmv6/android_kernel_samsung_msm7x27' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not include the Cooper kernel candidate"
 grep -q 'CM-Archive/android_hardware_msm7k' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin MSM7K camera HAL source"
 grep -q 'CM-Archive/android_frameworks_base' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin Gingerbread camera framework"
+grep -q '<remove-project name="CM-Archive/android_frameworks_base" />' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not replace the default frameworks/base project before pinning its camera-compatible revision"
+grep -q '<remove-project name="CM-Archive/android_hardware_msm7k" />' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not replace the default hardware/msm7k project before pinning its reviewed revision"
 grep -q 'bryte6595-del/kestrel-mobile' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference Kestrel sources"
 grep -q 'revision="56ed40d8ab05c84d9364d481740820be11a0f72c"' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin the reviewed Kestrel optimization source revision"
 pass "local manifest pins Cooper device/kernel, legacy camera framework/HAL and reviewed Kestrel source"
