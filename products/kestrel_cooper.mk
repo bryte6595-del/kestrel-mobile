@@ -1,31 +1,73 @@
 # Kestrel Mobile product for Samsung Galaxy Ace GT-S5830 (cooper).
-# The upstream device tree remains a dependency until its audit blockers are resolved.
+# The local manifest pins the CM7.2 device tree and its external vendor payloads.
 
 $(call inherit-product, device/samsung/cooper/device_cooper.mk)
 
 PRODUCT_NAME := kestrel_cooper
 PRODUCT_DEVICE := cooper
 PRODUCT_MODEL := Kestrel Mobile (GT-S5830)
+PRODUCT_BRAND := samsung
+PRODUCT_MANUFACTURER := Samsung
 
-# Kestrel-owned applications. The Kestrel repository is checked out at vendor/kestrel.
+# The legacy vendor makefile is patched to append rather than erase inherited
+# CM7.2 product lists. Remove nonessential CM extras after inheritance.
+PRODUCT_PACKAGES := $(filter-out \
+    Email ADWLauncher Launcher2 CMWallpapers CMStats CMUpdateNotify \
+    DSPManager QuickSearchBox Protips Pacman AndroidTerm \
+    LiveWallpapers LiveWallpapersPicker MagicSmokeWallpapers \
+    VisualizationWallpapers librs_jni SamsungServiceMode, \
+    $(PRODUCT_PACKAGES))
+
+# Restore the essential Cooper device packages explicitly. This also protects
+# the product from historical vendor makefile ordering and package-list changes.
+PRODUCT_PACKAGES += \
+    Phone \
+    Contacts \
+    ContactsProvider \
+    Mms \
+    TelephonyProvider \
+    Settings \
+    PackageInstaller \
+    Browser \
+    FileManager \
+    Camera \
+    Bluetooth \
+    Calculator \
+    Calendar \
+    DeskClock \
+    Gallery \
+    SoundRecorder \
+    Music \
+    Stk \
+    Superuser \
+    libOmxCore \
+    libOmxVidEnc \
+    FM \
+    make_ext4fs \
+    rzscontrol \
+    bdaddr_read \
+    toggleshutter \
+    dexpreopt \
+    e2fsck \
+    brcm_patchram_plus \
+    copybit.cooper \
+    lights.cooper \
+    gralloc.cooper \
+    setup_fs \
+    screencap \
+    sec_touchscreen.kcm \
+    sec_jack.kcm \
+    sec_key.kcm
+
+# Kestrel-owned lightweight launcher and utilities.
 PRODUCT_PACKAGES += \
     KestrelHome \
     KestrelNotes \
     KestrelTorch
 
-# Keep the default image lean. Core phone utilities remain in the platform.
-# GNU Make has no "-=" variable assignment operator; use filter-out.
-PRODUCT_PACKAGES := $(filter-out \
-    Browser Email ADWLauncher Launcher2 CMWallpapers CMStats \
-    CMUpdateNotify DSPManager QuickSearchBox Protips Pacman AndroidTerm \
-    Camera Torch SamsungServiceMode toggleshutter, \
-    $(PRODUCT_PACKAGES))
-
-# The audited upstream BoardConfig still selects USE_CAMERA_STUB=true.
-# Do not advertise camera features until a real cooper camera HAL is integrated.
-PRODUCT_COPY_FILES := $(filter-out \
-    frameworks/base/data/etc/android.hardware.camera.autofocus.xml:system/etc/permissions/android.hardware.camera.autofocus.xml \
-    frameworks/base/data/etc/android.hardware.camera.flash-autofocus.xml:system/etc/permissions/android.hardware.camera.flash-autofocus.xml, \
-    $(PRODUCT_COPY_FILES))
+# The Cooper legacy camera HAL is enabled by the mandatory Kestrel device and
+# framework patches. Keep the device tree's camera/autofocus/flash permissions.
+# The vendor audit verifies blob presence; runtime camera behavior remains a
+# physical-device release gate.
 
 # Do not add Google Apps or cloud-dependent packages.
