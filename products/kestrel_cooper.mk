@@ -13,7 +13,7 @@ PRODUCT_MANUFACTURER := Samsung
 # CM7.2 product lists. Remove nonessential CM extras after inheritance.
 PRODUCT_PACKAGES := $(filter-out \
     Email ADWLauncher Launcher2 CMWallpapers CMStats CMUpdateNotify \
-    DSPManager QuickSearchBox Protips Pacman AndroidTerm \
+    DSPManager QuickSearchBox Protips Pacman AndroidTerm Torch \
     LiveWallpapers LiveWallpapersPicker MagicSmokeWallpapers \
     VisualizationWallpapers librs_jni SamsungServiceMode, \
     $(PRODUCT_PACKAGES))
