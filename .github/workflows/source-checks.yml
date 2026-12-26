@@ -17,6 +17,7 @@ jobs:
           bash -n scripts/freeze-repo-manifest.sh
           bash -n scripts/preflight.sh
           bash -n scripts/bootstrap-gingerbread.sh
+          bash -n scripts/compile-apps-api10.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
@@ -107,3 +108,15 @@ jobs:
             ! grep -q 'lights.msm7k.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
           )
           rm -rf "$work"
+
+  app-api10-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 8 for legacy source compatibility
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Compile Kestrel apps against Android 2.3.3 (API 10)
+        run: bash scripts/compile-apps-api10.sh
