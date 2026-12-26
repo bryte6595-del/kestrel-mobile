@@ -59,7 +59,12 @@ pass "Gingerbread framework supports the legacy Qualcomm camera HAL"
 
 apply_patch "$DEVICE" "$ROOT/device/patches/0001-cooper-ledflash-permissions.patch" "Cooper LED-flash permissions"
 apply_patch "$DEVICE" "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" "Cooper legacy camera BoardConfig"
+
 apply_patch "$KERNEL" "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" "Cooper LED-flash kernel hardening"
+apply_patch "$KERNEL" "$ROOT/device/kernel/patches/0002-timeconst-modern-perl-compat.patch" "Legacy kernel Perl compatibility"
+apply_patch "$KERNEL" "$ROOT/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch" "Cooper LCD probe section lifetime fix"
+apply_patch "$KERNEL" "$ROOT/device/kernel/patches/0004-match-cooper-module-vermagic.patch" "Cooper proprietary module vermagic match"
+
 apply_patch "$PLATFORM" "$ROOT/platform/patches/0001-msm7k-build-legacy-camera-hal.patch" "MSM7K legacy camera HAL build"
 apply_patch "$VENDOR" "$ROOT/device/vendor/patches/0001-preserve-inherited-product-values.patch" "Cooper vendor makefile inheritance fix"
 
@@ -67,9 +72,8 @@ echo
 if [[ "$CHECK_ONLY" == "1" ]]; then
     echo "Patch preflight complete; no source files were changed."
 else
-    echo "All Kestrel Cooper source patches applied."
+    echo "All Kestrel Cooper device, kernel, camera HAL and vendor patches applied."
 fi
-echo "IMPORTANT: the product still defaults to the device tree's prebuilt kernel."
-echo "The patched kernel must be compiled and explicitly selected as TARGET_PREBUILT_KERNEL before the torch hardening patch is active.
-The Cooper vendor makefile patch preserves the inherited CM7.2 packages and copy files."
+echo "The Kestrel product selects the patched zImage and the matching freshly built CIFS module."
+echo "The retained FSR/FSR-STL/sec_param/AR6000 modules are vermagic-matched; TUN is built in."
 echo "No ROM was built and no phone was modified."
