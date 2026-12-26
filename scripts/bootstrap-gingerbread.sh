@@ -62,7 +62,7 @@ Next steps on this same legacy build host:
   1. cd to the Android source root.
   2. Run: source build/envsetup.sh
   3. Run: lunch kestrel_cooper-eng
-  4. Run: make -j"$JOBS" otapackage
+  4. Run: make -j4 otapackage
   5. Inspect the target-files package, system/recovery image sizes and updater-script before any release packaging.
 
 The build script selects the patched Cooper zImage and the matching freshly built
