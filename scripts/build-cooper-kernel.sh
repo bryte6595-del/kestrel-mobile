@@ -55,8 +55,9 @@ for patch in \
 done
 
 make -C "$KERNEL" ARCH=arm LOCALVERSION= cyanogenmod_cooper_defconfig
-grep -q '^CONFIG_LOCALVERSION="-perf-CL882825"
-pass "Cooper defconfig matches 2.6.35.7-perf-CL882825"
+grep -q '^CONFIG_LOCALVERSION="-perf-CL882825"$' "$KERNEL/.config" || fail "Cooper config does not match the proprietary module release suffix"
+grep -q '^# CONFIG_LOCALVERSION_AUTO is not set$' "$KERNEL/.config" || fail "Cooper config enables automatic SCM version suffixes"
+pass "Cooper defconfig matches 2.6.35.7-perf-CL882825 without automatic SCM suffixes"
 
 KERNEL_JOBS="${KERNEL_JOBS:-2}"
 KERNEL_BUILD_LOG="${KERNEL_BUILD_LOG:-$ANDROID_TOP/.kestrel-cooper-kernel-zimage.log}"
@@ -73,63 +74,6 @@ file "$KERNEL/arch/arm/boot/zImage"
 pass "Cooper zImage built without section mismatch warnings"
 
 make -C "$KERNEL" ARCH=arm LOCALVERSION= CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j"$KERNEL_JOBS" modules
-cp "$KERNEL/.config" "$KERNEL/kestrel.config"
-[[ -s "$KERNEL/fs/cifs/cifs.ko" ]] || fail "matching CIFS module was not built"
-strings "$KERNEL/fs/cifs/cifs.ko" | grep -Fq 'vermagic=2.6.35.7-perf-CL882825 preempt mod_unload ARMv6' || fail "new CIFS module vermagic does not match the Cooper module ABI"
-pass "CIFS module vermagic matches the stock Cooper FSR/AR6000 module ABI"
-
-echo "Cooper kernel build complete:"
-echo "  zImage: $KERNEL/arch/arm/boot/zImage"
-echo "  cifs.ko: $KERNEL/fs/cifs/cifs.ko"
-echo "  build log: $KERNEL_BUILD_LOG"
-echo "Use the Kestrel product definition to package this zImage and matching CIFS module."
- "$KERNEL/.config" || fail "Cooper config does not match the proprietary module release suffix"
-grep -q '^# CONFIG_LOCALVERSION_AUTO is not set
-pass "Cooper defconfig matches 2.6.35.7-perf-CL882825"
-
-KERNEL_JOBS="${KERNEL_JOBS:-2}"
-KERNEL_BUILD_LOG="${KERNEL_BUILD_LOG:-$ANDROID_TOP/.kestrel-cooper-kernel-zimage.log}"
-set -o pipefail
-make -C "$KERNEL" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y V=1 -j"$KERNEL_JOBS" zImage 2>&1 | tee "$KERNEL_BUILD_LOG"
-if grep -Eq 'Found [1-9][0-9]* section mismatch' "$KERNEL_BUILD_LOG"; then
-    echo "ERROR: Cooper kernel contains section mismatches; refusing to continue." >&2
-    grep -n -B3 -A5 'section mismatch' "$KERNEL_BUILD_LOG" || true
-    exit 1
-fi
-[[ -s "$KERNEL/arch/arm/boot/zImage" ]] || fail "kernel zImage was not produced"
-grep -q '2.6.35.7-perf-CL882825' "$KERNEL/include/generated/utsrelease.h" || fail "kernel UTS release does not match Cooper proprietary modules"
-file "$KERNEL/arch/arm/boot/zImage"
-pass "Cooper zImage built without section mismatch warnings"
-
-make -C "$KERNEL" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j"$KERNEL_JOBS" modules
-cp "$KERNEL/.config" "$KERNEL/kestrel.config"
-[[ -s "$KERNEL/fs/cifs/cifs.ko" ]] || fail "matching CIFS module was not built"
-strings "$KERNEL/fs/cifs/cifs.ko" | grep -Fq 'vermagic=2.6.35.7-perf-CL882825 preempt mod_unload ARMv6' || fail "new CIFS module vermagic does not match the Cooper module ABI"
-pass "CIFS module vermagic matches the stock Cooper FSR/AR6000 module ABI"
-
-echo "Cooper kernel build complete:"
-echo "  zImage: $KERNEL/arch/arm/boot/zImage"
-echo "  cifs.ko: $KERNEL/fs/cifs/cifs.ko"
-echo "  build log: $KERNEL_BUILD_LOG"
-echo "Use the Kestrel product definition to package this zImage and matching CIFS module."
- "$KERNEL/.config" || fail "Cooper config enables automatic SCM version suffixes"
-pass "Cooper defconfig matches 2.6.35.7-perf-CL882825"
-
-KERNEL_JOBS="${KERNEL_JOBS:-2}"
-KERNEL_BUILD_LOG="${KERNEL_BUILD_LOG:-$ANDROID_TOP/.kestrel-cooper-kernel-zimage.log}"
-set -o pipefail
-make -C "$KERNEL" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y V=1 -j"$KERNEL_JOBS" zImage 2>&1 | tee "$KERNEL_BUILD_LOG"
-if grep -Eq 'Found [1-9][0-9]* section mismatch' "$KERNEL_BUILD_LOG"; then
-    echo "ERROR: Cooper kernel contains section mismatches; refusing to continue." >&2
-    grep -n -B3 -A5 'section mismatch' "$KERNEL_BUILD_LOG" || true
-    exit 1
-fi
-[[ -s "$KERNEL/arch/arm/boot/zImage" ]] || fail "kernel zImage was not produced"
-grep -q '2.6.35.7-perf-CL882825' "$KERNEL/include/generated/utsrelease.h" || fail "kernel UTS release does not match Cooper proprietary modules"
-file "$KERNEL/arch/arm/boot/zImage"
-pass "Cooper zImage built without section mismatch warnings"
-
-make -C "$KERNEL" ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j"$KERNEL_JOBS" modules
 cp "$KERNEL/.config" "$KERNEL/kestrel.config"
 [[ -s "$KERNEL/fs/cifs/cifs.ko" ]] || fail "matching CIFS module was not built"
 strings "$KERNEL/fs/cifs/cifs.ko" | grep -Fq 'vermagic=2.6.35.7-perf-CL882825 preempt mod_unload ARMv6' || fail "new CIFS module vermagic does not match the Cooper module ABI"
