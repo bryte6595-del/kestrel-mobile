@@ -2,6 +2,15 @@
 
 ## Phase 0 — source and hardware audit
 
+A guarded source bootstrap is available for a dedicated legacy build host:
+
+```sh
+bash scripts/bootstrap-gingerbread.sh /path/to/empty/android-workspace
+```
+
+It runs the host preflight before downloading anything, initializes the Gingerbread manifest at the recorded immutable commit, installs the Cooper local manifest in `.repo/local_manifests`, syncs the platform/device/Kestrel projects, applies the reviewed source patches and generates a full immutable project lock. It refuses a non-empty workspace. It does not download stock firmware, compile Android or flash a phone.
+
+
 1. Confirm exact model from handset Download/Recovery mode and stock firmware metadata.
 2. Obtain and verify the stock firmware package for GT-S5830.
 3. Audit the candidate device tree and all referenced repositories.
