@@ -158,6 +158,10 @@ jobs:
         run: |
           git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
           git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
+      - name: Fix Cooper LCD probe section lifetime bug
+        run: |
+          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch"
+          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch"
       - name: Configure and compile Cooper kernel
         run: |
           set -euo pipefail
