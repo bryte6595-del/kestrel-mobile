@@ -12,10 +12,11 @@ instead so the CM7.2 base and Cooper hardware configuration survive.
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/cooper-vendor.mk b/cooper-vendor.mk
-index 0000000..0000000 100644
+index 6e39bc8..4e0c6af 100644
 --- a/cooper-vendor.mk
 +++ b/cooper-vendor.mk
 @@ -13,7 +13,7 @@
+ # limitations under the License.
  
  # Live wallpaper packages and Themes
 -PRODUCT_PACKAGES := \
@@ -23,7 +24,8 @@ index 0000000..0000000 100644
      LiveWallpapers \
      LiveWallpapersPicker \
      MagicSmokeWallpapers \
-@@ -21,10 +21,10 @@ PRODUCT_PACKAGES := \
+     VisualizationWallpapers \
+     librs_jni
  
  # Publish that we support the live wallpaper feature.
 -PRODUCT_COPY_FILES := \
