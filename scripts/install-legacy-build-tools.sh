@@ -28,14 +28,15 @@ ln -sf /usr/bin/python2.7 "$BIN/python2"
 # Install the official Google repo launcher with its published checksum.
 repo_tmp="$TOOLS/repo.download"
 curl --fail --location --retry 3 https://storage.googleapis.com/git-repo-downloads/repo --output "$repo_tmp"
-curl --fail --location --retry 3 https://storage.googleapis.com/git-repo-downloads/repo.sha256 --output "$repo_tmp.sha256"
-(cd "$TOOLS" && sha256sum -c "$repo_tmp.sha256")
+curl --fail --location --retry 3 https://storage.googleapis.com/git-repo-downloads/repo.asc --output "$repo_tmp.asc"
+gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys 8BB9AD793E8E6153AF0F9A4416530D5E920F5C65
+gpg --verify "$repo_tmp.asc" "$repo_tmp"
 install -m 0755 "$repo_tmp" "$BIN/repo"
-rm -f "$repo_tmp" "$repo_tmp.sha256"
+rm -f "$repo_tmp" "$repo_tmp.asc"
 
 # Obtain a free Azul Zulu JDK 6 package and its SHA-256 from Azul's metadata API.
 metadata="$TOOLS/zulu6-metadata.json"
-api='https://api.azul.com/metadata/v1/zulu/packages/?java_version=6&os=linux&arch=x64&archive_type=tar.gz&java_package_type=jdk&release_status=ga&availability_types=CA&latest=true&page_size=100&include_fields=sha256_hash'
+api='https://api.azul.com/metadata/v1/zulu/packages/?java_version=6&os=linux&arch=x64&archive_type=tar.gz&java_package_type=jdk&release_status=ga&availability_types=CA&latest=true&page_size=100&include_fields=name,download_url,sha256_hash'
 curl --fail --location --retry 3 "$api" --output "$metadata"
 read -r jdk_url jdk_sha < <(python3 - "$metadata" <<'PY'
 import json, sys
