@@ -19,6 +19,9 @@ for path in \
   products/kestrel_cooper.mk \
   device/manifests/cooper.xml \
   device/vendor/patches/0001-preserve-inherited-product-values.patch \
+  device/patches/0003-cooper-wlan-mac-on-driver-ready.patch \
+  device/wifi/Android.mk \
+  device/wifi/wlan_mac \
   scripts/apply-cooper-patches.sh \
   scripts/audit-cooper-vendor.sh \
   scripts/audit-cooper-module-abi.sh \
