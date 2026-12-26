@@ -18,7 +18,7 @@ Last updated: 2026-12-21
 - [x] CI checks app/product source, GNU Make package filtering, the pinned Cooper kernel/device tree, the pinned Gingerbread camera framework/MSM7K HAL, all four hardware patches and synthetic offline extraction.
 - [x] Latest expanded CI pass: **50851969198**, commit **e5ef0c6c7d155864a3524cda0c2d267a5a540a07**. It passed shell syntax, app/product static audit, all pinned hardware-source checks, all hardware patch applicability checks, idempotent patch application, GNU Make filtering and synthetic offline extraction. This validates source consistency only, not compilation or physical hardware.
 
-- [x] Source-only optimization pass on branch `optimization/launcher-ux-and-audit`: KestrelHome shortcuts now scroll on small displays, clock refresh aligns to minute boundaries, and KestrelTorch keeps the display awake only while enabled and attempts a best-effort OFF after failed enable. Regression checks and `docs/OPTIMIZATION_PASS_2026-12-26.md` added. These changes are not yet compiled or device-tested; see the optimization branch CI run before merge.
+- [x] Source-only optimization pass on branch `optimization/launcher-ux-and-audit`: KestrelHome shortcuts now scroll on small displays, clock refresh aligns to minute boundaries, and KestrelTorch keeps the display awake only while enabled and retries OFF after failed writes and preserves an explicit uncertain state rather than falsely claiming the LED is off. Regression checks and `docs/OPTIMIZATION_PASS_2026-12-26.md` added. These changes are not yet compiled or device-tested; see the optimization branch CI run before merge.
 
 ## Firmware research
 
