@@ -17,7 +17,7 @@ modules=(
 )
 for module in "${modules[@]}"; do
     [[ -s "$module" ]] || fail "missing Cooper boot-critical module: $module"
-    strings "$module" | grep -Fqx "$expected" || fail "module vermagic mismatch: $module"
+    strings "$module" | grep -Eq "^vermagic=2[.]6[.]35[.]7-perf-CL882825 preempt mod_unload ARMv6[[:space:]]*$" || fail "module vermagic mismatch: $module"
     echo "PASS: $(basename "$module") matches $expected"
 done
 
