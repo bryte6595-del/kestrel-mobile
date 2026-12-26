@@ -14,6 +14,8 @@ This is an Android 2.3.x / Gingerbread source build, not a current AOSP master b
 - Git 1.7 or newer.
 
 References:
+- Azul Zulu JDK 6.0.119 archive and filename: https://cdn.azul.com/zulu/bin/zulu6.22.0.3-jdk6.0.119-linux_x64.tar.gz
+- Published archive MD5: https://www.slackbuilds.org/repository/15.0/development/zulu-openjdk6/
 - Android Open Source Project, Gingerbread-era “Initializing a Build Environment”: https://android.googlesource.com/platform/docs/source.android.com/+/jb-dev/src/source/initializing.md
 - Android Open Source Project, older “Initializing a Build Environment”: https://android.googlesource.com/platform/docs/source.android.com/+/refs/heads/ics-plus-aosp/src/source/initializing.md
 
@@ -22,7 +24,7 @@ Kestrel's preflight is set to 30 GiB free and 16 GiB combined RAM/swap to leave 
 ## Automated legacy toolchain
 
 scripts/install-legacy-build-tools.sh provisions:
-- Azul Zulu JDK 6 from the official Azul metadata/download service, validating its published SHA-256.
+- Azul Zulu JDK 6.0.119 from the official Azul CDN, validating the published MD5 checksum listed by SlackBuilds; the installer also records the downloaded archive's SHA-256 for reproducibility. MD5 is used here as an integrity cross-check, not as a cryptographic authenticity guarantee.
 - Python 2.7 from the Ubuntu package repository.
 - GNU Make 3.81 from the GNU archive, with the documented glibc glob compatibility patch.
 - Google's Repo launcher, signature-verified with the published Android Repo signing key.
