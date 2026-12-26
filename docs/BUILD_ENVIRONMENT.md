@@ -1,43 +1,50 @@
-# Gingerbread build environment requirements
+# Gingerbread build environment
 
-Research date: 2026-12-21
+## Historical requirements
 
-Kestrel's candidate platform is the Gingerbread-era CyanogenMod source tree. It must be built with a period-compatible host toolchain, not the default modern Android toolchain.
+This is an Android 2.3.x / Gingerbread source build, not a current AOSP master build. The archived Android build documentation gives these historical requirements:
 
-## Documented requirements
-
-The historical Android build documentation states:
-- 64-bit Linux is required for Gingerbread 2.3.x and newer.
-- Python 2.6–2.7.
-- JDK 6 for Gingerbread through KitKat.
+- 64-bit Linux for Gingerbread and newer.
+- Approximately 6 GB source download.
+- 25 GB free to complete one build; around 30 GB or more is recommended for a VM.
+- 16 GB combined RAM/swap for a VM.
+- Python 2.5–2.7.
 - GNU Make 3.81–3.82.
+- JDK 6.
 - Git 1.7 or newer.
-- At least 50 GB free for source checkout, 100 GB for one build, and 150 GB or more for multiple builds.
-- The historical VM guidance calls for at least 16 GB RAM/swap.
 
 References:
-- Android Gingerbread-era environment setup: https://android.googlesource.com/platform/docs/source.android.com/+/refs/heads/ics-mr0-release/src/source/initializing.md
-- Android build requirements history: https://android.googlesource.com/platform/docs/source.android.com/+/475379402e52a4d89a51bb14689c641994b5ec34/src/source/requirements.md
+- Azul Zulu JDK 6.0.119 archive and filename: https://cdn.azul.com/zulu/bin/zulu6.22.0.3-jdk6.0.119-linux_x64.tar.gz
+- Published archive MD5: https://www.slackbuilds.org/repository/15.0/development/zulu-openjdk6/
+- Android Open Source Project, Gingerbread-era “Initializing a Build Environment”: https://android.googlesource.com/platform/docs/source.android.com/+/jb-dev/src/source/initializing.md
+- Android Open Source Project, older “Initializing a Build Environment”: https://android.googlesource.com/platform/docs/source.android.com/+/refs/heads/ics-plus-aosp/src/source/initializing.md
 
-## Kestrel host decision
+Kestrel's preflight is set to 30 GiB free and 16 GiB combined RAM/swap to leave a modest margin for the Cooper device tree, proprietary payloads and kernel artifacts. The 150–250 GB requirement quoted in some modern Android build guides applies to much newer source trees and should not be used as the Gingerbread minimum.
 
-The Dell Latitude E6510 configuration previously recorded for this project has 4 GB RAM. It is not a sensible primary host for a full Gingerbread ROM build. Even if swap is added, a complete build would be exceptionally slow and memory-starved.
+## Automated legacy toolchain
 
-Do not ask the user to run repeated package-install commands or attempt the full build on that laptop. Use a separate 64-bit Linux build host or a suitably provisioned remote machine with the legacy toolchain isolated from the host OS.
+scripts/install-legacy-build-tools.sh provisions:
+- Azul Zulu JDK 6.0.119 from the official Azul CDN, validating the published MD5 checksum listed by SlackBuilds; the installer also records the downloaded archive's SHA-256 for reproducibility. MD5 is used here as an integrity cross-check, not as a cryptographic authenticity guarantee.
+- Python 2.7 from the Ubuntu package repository.
+- GNU Make 3.81 from the GNU archive, with the documented glibc glob compatibility patch.
+- Google's Repo launcher, signature-verified with the published Android Repo signing key.
+- The 32-bit compatibility libraries and host packages used by old Android build tools.
 
-Recommended provisioning target:
-- 64-bit Linux.
-- 16 GB RAM minimum, with swap available.
-- 150 GB free workspace for source, build output and retained logs.
-- Pinned JDK 6, Python 2.7 and GNU Make 3.81/3.82.
-- Toolchain and host image recorded before syncing source.
+The full ROM workflow first removes large preinstalled runner SDK/tool caches, measures free space, installs this toolchain, and then runs the same bootstrap used for a manual legacy build.
 
-These are planning requirements from historical Android documentation, not evidence that a build has been run. A suitable host still needs to be provisioned and tested.
+## Build sequence
 
-Before syncing the full platform, run the read-only host gate:
+From the Kestrel repository checkout:
 
-```sh
-bash vendor/kestrel/scripts/preflight.sh /path/to/android-workspace
+```bash
+bash scripts/install-legacy-build-tools.sh
+bash scripts/bootstrap-gingerbread.sh /path/to/android-workspace 4
+cd /path/to/android-workspace
+source build/envsetup.sh
+lunch kestrel_cooper-eng
+make -j4 otapackage
 ```
 
-It checks 64-bit Linux, physical RAM, workspace free space, and the historical Git/JDK 6/Python 2.6–2.7/GNU Make 3.81–3.82 prerequisites. It exits nonzero when a blocking prerequisite is missing. It does not install anything or start a build.
+The bootstrap initializes the pinned CM7.2 manifest with a shallow checkout, syncs source, applies the Cooper device/kernel/camera/vendor patches, builds the ABI-matched Cooper kernel and CIFS module, audits proprietary module vermagic, and freezes the manifest.
+
+A successful OTA build is still only a candidate. Image sizes must be compared with verified physical GT-S5830 partition sizes, and the package must pass recovery and physical-device testing before release.

@@ -4,7 +4,78 @@ on:
   push:
   pull_request:
 
+# Keep only the newest validation run for each event/branch; repeated commits
+# should not leave a queue of obsolete kernel builds consuming runner capacity.
+concurrency:
+  group: kestrel-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+
+  gingerbread-rom-build:
+    name: Full Gingerbread ROM build
+    if: github.event_name == 'push'
+    needs: [static-checks, app-api10-compile, cooper-kernel-build]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout Kestrel build definitions
+        uses: actions/checkout@v4
+
+      - name: Reclaim runner disk for the legacy source tree
+        run: |
+          sudo rm -rf /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          sudo rm -rf /usr/local/share/powershell /usr/share/swift /opt/hostedtoolcache/CodeQL
+          df -h /
+          free -h
+
+      - name: Install verified Gingerbread build tools
+        run: bash scripts/install-legacy-build-tools.sh
+
+      - name: Sync CM7.2 and assemble patched Cooper source tree
+        env:
+          JOBS: 4
+          KERNEL_JOBS: 2
+        run: |
+          mkdir -p "$RUNNER_TEMP/android"
+          df -h "$RUNNER_TEMP/android"
+          bash scripts/bootstrap-gingerbread.sh "$RUNNER_TEMP/android" 4
+
+      - name: Build Kestrel Cooper OTA package
+        working-directory: ${{ runner.temp }}/android
+        run: |
+          set -euo pipefail
+          source build/envsetup.sh
+          lunch kestrel_cooper-eng
+          make -j4 otapackage
+
+      - name: Inspect generated images and OTA package
+        working-directory: ${{ runner.temp }}/android
+        run: |
+          set -euo pipefail
+          OUT=out/target/product/cooper
+          test -s "$OUT/boot.img"
+          test -s "$OUT/recovery.img"
+          test -s "$OUT/system.img"
+          find "$OUT" -maxdepth 1 -type f -name '*.zip' -size +0c -print
+          find "$OUT" -maxdepth 1 -type f -name '*.zip' -size +0c | grep -q .
+          ls -lh "$OUT/boot.img" "$OUT/recovery.img" "$OUT/system.img"
+          du -sh "$OUT"
+
+      - name: Upload candidate Cooper ROM outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kestrel-cooper-gingerbread-candidate
+          path: |
+            ${{ runner.temp }}/android/out/target/product/cooper/*.zip
+            ${{ runner.temp }}/android/out/target/product/cooper/boot.img
+            ${{ runner.temp }}/android/out/target/product/cooper/recovery.img
+            ${{ runner.temp }}/android/out/target/product/cooper/system.img
+            ${{ runner.temp }}/android/vendor/kestrel/manifests/gingerbread-lock.xml
+            ${{ runner.temp }}/android/.kestrel-cooper-kernel-zimage.log
+          if-no-files-found: error
+          retention-days: 14
+
   static-checks:
     runs-on: ubuntu-latest
     steps:
@@ -13,6 +84,11 @@ jobs:
         run: |
           bash -n scripts/audit-kestrel-apps.sh
           bash -n scripts/audit-cooper-hardware.sh
+          bash -n scripts/audit-cooper-vendor.sh
+          bash -n scripts/audit-cooper-module-abi.sh
+          bash -n scripts/audit-cooper-wifi-tools.sh
+          bash -n scripts/build-cooper-kernel.sh
+          bash -n scripts/install-legacy-build-tools.sh
           bash -n scripts/apply-cooper-patches.sh
           bash -n scripts/freeze-repo-manifest.sh
           bash -n scripts/preflight.sh
@@ -30,9 +106,33 @@ jobs:
       - name: Checkout pinned Cooper device tree
         uses: actions/checkout@v4
         with:
-          repository: LineageOS/android_device_samsung_cooper
+          repository: CyanogenMod/android_device_samsung_cooper
           ref: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
           path: third_party/cooper-device
+      - name: Checkout pinned Cooper proprietary vendor payloads
+        uses: actions/checkout@v4
+        with:
+          repository: stu1705/android_samsung_vendor_cooper
+          ref: 9f923fef59aa3839f6ac21ceb8865b779f7c7344
+          path: third_party/cooper-vendor
+      - name: Checkout alternate Cooper qmuxd payload
+        uses: actions/checkout@v4
+        with:
+          repository: vo-1/android_vendor_samsung_cooper
+          ref: 6b4e8db9ff2df1e551cabca962da8ac359e81bae
+          path: third_party/cooper-qmuxd
+      - name: Checkout AR6kSDK 3.0 wmiconfig payload
+        uses: actions/checkout@v4
+        with:
+          repository: phiexz/android_device_samsung_gio
+          ref: a1bd84a3f2b315780c7cf947d888ddbfd2b113e2
+          path: third_party/cooper-gio
+      - name: Audit Cooper proprietary payloads and makefile paths
+        run: bash scripts/audit-cooper-vendor.sh third_party/cooper-vendor
+      - name: Audit proprietary Cooper module vermagic against the kernel
+        run: bash scripts/audit-cooper-module-abi.sh third_party/cooper-device third_party/cooper-vendor
+      - name: Audit alternate Cooper radio and Wi-Fi tools
+        run: bash scripts/audit-cooper-wifi-tools.sh third_party/cooper-device third_party/cooper-vendor third_party/cooper-qmuxd third_party/cooper-gio "$GITHUB_WORKSPACE"
       - name: Checkout pinned MSM7K hardware HAL
         uses: actions/checkout@v4
         with:
@@ -49,11 +149,14 @@ jobs:
         run: bash scripts/audit-cooper-hardware.sh third_party/cooper-kernel third_party/cooper-device third_party/msm7k-hardware third_party/gingerbread-frameworks
       - name: Test idempotent patch orchestration
         run: |
-          mkdir -p /tmp/kestrel-android-tree/device/samsung /tmp/kestrel-android-tree/kernel/samsung /tmp/kestrel-android-tree/hardware /tmp/kestrel-android-tree/frameworks
+          mkdir -p /tmp/kestrel-android-tree/device/samsung /tmp/kestrel-android-tree/kernel/samsung /tmp/kestrel-android-tree/hardware /tmp/kestrel-android-tree/frameworks /tmp/kestrel-android-tree/vendor/samsung
           ln -s "$PWD/third_party/cooper-device" /tmp/kestrel-android-tree/device/samsung/cooper
           ln -s "$PWD/third_party/cooper-kernel" /tmp/kestrel-android-tree/kernel/samsung/msm7x27
           ln -s "$PWD/third_party/msm7k-hardware" /tmp/kestrel-android-tree/hardware/msm7k
           ln -s "$PWD/third_party/gingerbread-frameworks" /tmp/kestrel-android-tree/frameworks/base
+          ln -s "$PWD/third_party/cooper-vendor" /tmp/kestrel-android-tree/vendor/samsung/cooper
+          ln -s "$PWD/third_party/cooper-qmuxd" /tmp/kestrel-android-tree/vendor/samsung/cooper-qmuxd
+          ln -s "$PWD/third_party/cooper-gio" /tmp/kestrel-android-tree/device/samsung/gio
           bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree
           bash scripts/apply-cooper-patches.sh /tmp/kestrel-android-tree --check
       - name: Parse and test product Makefile filtering
@@ -68,13 +171,19 @@ jobs:
           include $(GITHUB_WORKSPACE)/products/kestrel_cooper.mk
           all:
           	@echo "PACKAGES=$(PRODUCT_PACKAGES)"
+          	@echo "KERNEL=$(TARGET_PREBUILT_KERNEL)"
           	@echo "COPY=$(PRODUCT_COPY_FILES)"
           MAKE
           make -f /tmp/kestrel-product-test.mk --no-print-directory > /tmp/kestrel-product-test.out
           cat /tmp/kestrel-product-test.out
-          grep -Eq 'PACKAGES=.*Phone.*KestrelHome.*KestrelNotes.*KestrelTorch' /tmp/kestrel-product-test.out
+          grep -Eq 'PACKAGES=.*Browser.*Camera.*Phone.*toggleshutter.*KestrelHome.*KestrelNotes.*KestrelTorch.*wlan_mac' /tmp/kestrel-product-test.out
+          grep -q 'KERNEL=kernel/samsung/msm7x27/arch/arm/boot/zImage' /tmp/kestrel-product-test.out
+          grep -q 'kernel/samsung/msm7x27/fs/cifs/cifs.ko:system/lib/modules/cifs.ko' /tmp/kestrel-product-test.out
+          grep -q 'vendor/samsung/cooper-qmuxd/proprietary/qmuxd:system/bin/qmuxd' /tmp/kestrel-product-test.out
+          grep -q 'device/samsung/gio/prebuilt/wmiconfig:system/bin/wmiconfig' /tmp/kestrel-product-test.out
+          ! grep -q 'prebuilt/tun.ko:system/lib/modules/tun.ko' /tmp/kestrel-product-test.out
           grep -q 'keep.conf:system/etc/keep.conf' /tmp/kestrel-product-test.out
-          ! grep -Eq '(^|[[:space:]])(Camera|Torch|SamsungServiceMode|toggleshutter)([[:space:]]|$)' /tmp/kestrel-product-test.out
+          ! grep -Eq '(^|[[:space:]])(Torch|SamsungServiceMode|ADWLauncher|LiveWallpapers)([[:space:]]|$)' /tmp/kestrel-product-test.out
       - name: Test offline blob extractor with synthetic files
         run: |
           set -eu
@@ -132,7 +241,7 @@ jobs:
         with:
           repository: androidarmv6/android_kernel_samsung_msm7x27
           ref: e1efa8d7e72b8d980f94eff9c6e0376ac6178772
-          path: kernel
+          path: kernel/samsung/msm7x27
           fetch-depth: 1
       - name: Install legacy toolchain runtime dependencies
         run: |
@@ -149,48 +258,22 @@ jobs:
           test -x "$RUNNER_TEMP/arm-eabi-4.4.3/bin/arm-eabi-gcc"
           echo "$RUNNER_TEMP/arm-eabi-4.4.3/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/arm-eabi-4.4.3/bin/arm-eabi-gcc" --version
-      - name: Apply Kestrel Cooper LED driver hardening patch
-        run: |
-          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
-          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
-      - name: Apply modern Perl compatibility patch for legacy kernel scripts
-        run: |
-          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
-          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
-      - name: Fix Cooper LCD probe section lifetime bug
-        run: |
-          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch"
-          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch"
-      - name: Configure and compile Cooper kernel
-        run: |
-          set -euo pipefail
-          export ARCH=arm
-          export SUBARCH=arm
-          export CROSS_COMPILE=arm-eabi-
-          make -C kernel ARCH=arm cyanogenmod_cooper_defconfig
-          set -o pipefail
-          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y V=1 -j2 zImage 2>&1 | tee "$RUNNER_TEMP/cooper-kernel-zimage.log"
-          if grep -Eq 'Found [1-9][0-9]* section mismatch' "$RUNNER_TEMP/cooper-kernel-zimage.log"; then
-            echo "ERROR: kernel link contains section mismatches; refusing to publish a device candidate."
-            grep -n -B3 -A5 'section mismatch' "$RUNNER_TEMP/cooper-kernel-zimage.log" || true
-            exit 1
-          fi
-          test -s kernel/arch/arm/boot/zImage
-          file kernel/arch/arm/boot/zImage
-          cp kernel/.config kernel/kestrel.config
-          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j2 modules
-          find kernel -type f -name "*.ko" -print -quit | grep -q .
-          "${CROSS_COMPILE}readelf" -h kernel/vmlinux | grep -E 'Class:.*ELF32|Machine:.*ARM'
+      - name: Build patched Cooper kernel and ABI-matched modules
+        env:
+          CROSS_COMPILE_BIN: ${{ runner.temp }}/arm-eabi-4.4.3/bin
+          KERNEL_BUILD_LOG: ${{ runner.temp }}/cooper-kernel-zimage.log
+          KERNEL_JOBS: 2
+        run: bash scripts/build-cooper-kernel.sh "$GITHUB_WORKSPACE"
       - name: Upload Cooper kernel build outputs
         uses: actions/upload-artifact@v4
         with:
           name: kestrel-cooper-kernel-${{ github.sha }}
           path: |
-            kernel/arch/arm/boot/zImage
-            kernel/kestrel.config
-            kernel/System.map
-            kernel/vmlinux
-            kernel/**/*.ko
+            kernel/samsung/msm7x27/arch/arm/boot/zImage
+            kernel/samsung/msm7x27/kestrel.config
+            kernel/samsung/msm7x27/System.map
+            kernel/samsung/msm7x27/vmlinux
+            kernel/samsung/msm7x27/**/*.ko
             ${{ runner.temp }}/cooper-kernel-zimage.log
           if-no-files-found: error
           retention-days: 14

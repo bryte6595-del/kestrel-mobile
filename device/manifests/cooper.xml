@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <!-- Pinned candidate for Samsung GT-S5830 (cooper). -->
-  <remote name="github" fetch="https://github.com/" />
+  <remote name="kestrel-github" fetch="https://github.com/" />
 
-  <project name="LineageOS/android_device_samsung_cooper"
+  <project name="CyanogenMod/android_device_samsung_cooper"
            path="device/samsung/cooper"
-           remote="github"
+           remote="kestrel-github"
            revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
 
   <!-- The Gingerbread default manifest already checks out these projects at the same paths.
@@ -16,25 +16,45 @@
   <!-- Pin the legacy camera service and Qualcomm MSM7K HAL used by patches. -->
   <project name="CM-Archive/android_frameworks_base"
            path="frameworks/base"
-           remote="github"
+           remote="kestrel-github"
            revision="aa02ad1445e33fd3c5c7dd7715d78c27f73f63fb" />
   <project name="CM-Archive/android_hardware_msm7k"
            path="hardware/msm7k"
-           remote="github"
+           remote="kestrel-github"
            revision="3010bea5857a9b31bdf367e079c6ff00ce137158" />
 
-  <!-- Kernel source candidate for Cooper camera/torch drivers.
-       The product still uses the device-tree prebuilt kernel until a
-       patched kernel is built and its Wi-Fi/storage module ABI is verified. -->
+  <!-- Cooper kernel source. Kestrel builds this with the matching proprietary
+       module release string and packages its zImage plus rebuilt CIFS module. -->
   <project name="androidarmv6/android_kernel_samsung_msm7x27"
            path="kernel/samsung/msm7x27"
-           remote="github"
+           remote="kestrel-github"
            revision="e1efa8d7e72b8d980f94eff9c6e0376ac6178772" />
 
-  <!-- Pin Kestrel source to the reviewed optimization-pass commit. Update this SHA
+  <!-- Public historical GT-S5830 vendor tree. It contains prebuilt RIL, camera,
+       Adreno 200, OMX, sensor, GPS, Bluetooth and AR6000 Wi-Fi files.
+       These are legacy proprietary binaries: keep them as an external dependency,
+       audit ABI/paths and licensing, and do not copy them into the Kestrel repository. -->
+  <project name="stu1705/android_samsung_vendor_cooper"
+           path="vendor/samsung/cooper"
+           remote="kestrel-github"
+           revision="9f923fef59aa3839f6ac21ceb8865b779f7c7344" />
+
+  <!-- Alternate Cooper-compatible proprietary tools: qmuxd from a second
+       Galaxy Ace vendor extraction and wmiconfig from an AR6kSDK 3.0 device tree.
+       Only the named files are used; the original empty vendor placeholders are filtered out. -->
+  <project name="vo-1/android_vendor_samsung_cooper"
+           path="vendor/samsung/cooper-qmuxd"
+           remote="kestrel-github"
+           revision="6b4e8db9ff2df1e551cabca962da8ac359e81bae" />
+  <project name="phiexz/android_device_samsung_gio"
+           path="device/samsung/gio"
+           remote="kestrel-github"
+           revision="a1bd84a3f2b315780c7cf947d888ddbfd2b113e2" />
+
+  <!-- Pin Kestrel source to the reviewed integration commit. Update this SHA
        whenever a newer Kestrel change is intended for the Android source sync. -->
   <project name="bryte6595-del/kestrel-mobile"
            path="vendor/kestrel"
-           remote="github"
-           revision="56ed40d8ab05c84d9364d481740820be11a0f72c" />
+           remote="kestrel-github"
+           revision="82db33c05592ce6ba546d848ed2f27896ee763a6" />
 </manifest>

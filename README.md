@@ -16,7 +16,7 @@ A lightweight, feature-phone-style Android system project for the **Samsung Gala
 
 ## Current status
 
-**Stage: application source and product configuration.** KestrelHome, KestrelNotes, KestrelTorch and a lean product definition now exist in source form. Cooper camera/torch kernel and HAL integration patches are under source-level CI validation. No application or ROM build has yet been completed, and no hardware or installation test has passed. See [STATUS.md](STATUS.md), [docs/CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md) and [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
+**Stage: CM7.2 baseline reconstruction.** The exact-model Cooper device tree and a pinned public vendor payload tree are now wired into the local source manifest. The vendor audit checks RIL, camera, Adreno 200, OMX, GPS, sensors, Bluetooth and AR6000 Wi-Fi payloads. The kernel also builds independently in CI. KestrelHome, KestrelNotes, KestrelTorch and a lean product definition now exist in source form. Cooper camera/torch kernel and HAL integration patches are under source-level CI validation. No application or ROM build has yet been completed, and no hardware or installation test has passed. See [docs/CM72_BASELINE_AUDIT.md](docs/CM72_BASELINE_AUDIT.md), [STATUS.md](STATUS.md), [docs/CORE_APP_INVENTORY.md](docs/CORE_APP_INVENTORY.md) and [docs/RELEASE_GATES.md](docs/RELEASE_GATES.md).
 
 ## Project layout
 

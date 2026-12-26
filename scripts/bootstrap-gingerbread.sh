@@ -33,30 +33,50 @@ LOCAL_MANIFEST="$KESTREL_ROOT/device/manifests/cooper.xml"
 
 cd "$ANDROID_ROOT"
 echo "Initializing pinned Gingerbread platform manifest..."
-repo init -u "$PLATFORM_MANIFEST_URL" -b "$PLATFORM_MANIFEST_REVISION"
+repo init --depth=1 -u "$PLATFORM_MANIFEST_URL" -b "$PLATFORM_MANIFEST_REVISION"
 
 # repo reads local manifests from .repo/local_manifests before syncing projects.
 mkdir -p .repo/local_manifests
 install -m 0644 "$LOCAL_MANIFEST" .repo/local_manifests/cooper.xml
 
 echo "Syncing Gingerbread and pinned Cooper/Kestrel projects with $JOBS jobs..."
-repo sync -c -j"$JOBS"
+repo sync -c --no-tags --no-clone-bundle -j"$JOBS"
 
-echo "Applying the reviewed Cooper kernel/device/HAL patches..."
+echo "Applying the reviewed Cooper kernel/device/HAL/vendor patches..."
 bash "$ANDROID_ROOT/vendor/kestrel/scripts/apply-cooper-patches.sh" "$ANDROID_ROOT"
+
+echo "Building the patched Cooper kernel and ABI-matched CIFS module..."
+bash "$ANDROID_ROOT/vendor/kestrel/scripts/build-cooper-kernel.sh" "$ANDROID_ROOT"
+
+echo "Auditing the pinned proprietary Cooper modules..."
+bash "$ANDROID_ROOT/vendor/kestrel/scripts/audit-cooper-vendor.sh" "$ANDROID_ROOT/vendor/samsung/cooper"
+bash "$ANDROID_ROOT/vendor/kestrel/scripts/audit-cooper-module-abi.sh" "$ANDROID_ROOT/device/samsung/cooper" "$ANDROID_ROOT/vendor/samsung/cooper"
+bash "$ANDROID_ROOT/vendor/kestrel/scripts/audit-cooper-wifi-tools.sh" "$ANDROID_ROOT/device/samsung/cooper" "$ANDROID_ROOT/vendor/samsung/cooper" "$ANDROID_ROOT/vendor/samsung/cooper-qmuxd" "$ANDROID_ROOT/device/samsung/gio" "$ANDROID_ROOT/vendor/kestrel"
 
 echo "Freezing every synced project to an immutable commit..."
 bash "$ANDROID_ROOT/vendor/kestrel/scripts/freeze-repo-manifest.sh"
 
 cat <<'EOF'
 
-SOURCE CHECKOUT COMPLETE.
-Next manual gates:
-  1. Obtain and checksum-verify exact-model GT-S5830 stock firmware.
-  2. Extract the firmware system image offline and run the Kestrel blob extractor.
-  3. Resolve the audited device-tree camera/partition anomalies and confirm physical partition sizes.
-  4. Only then run: source build/envsetup.sh && lunch kestrel_cooper-eng
-  5. Build and inspect a baseline before packaging any recovery ZIP.
+SOURCE CHECKOUT AND COOPER KERNEL BUILD COMPLETE.
+Next steps on this same legacy build host:
+  1. cd to the Android source root.
+  2. Run: source build/envsetup.sh
+  3. Run: lunch kestrel_cooper-eng
+  4. Run: make -j4 otapackage
+  5. Inspect the target-files package, system/recovery image sizes and updater-script before any release packaging.
 
-This script does not compile Android, create a flashable image, or touch a phone.
+The build script selects the patched Cooper zImage and the matching freshly built
+CIFS module. The FSR/FSR-STL/sec_param and AR6000 modules are retained only
+because their vermagic matches 2.6.35.7-perf-CL882825. TUN is built into this
+kernel config, so the stale tun.ko is excluded.
+
+Stock firmware extraction is not required for the initial source build because
+the pinned Cooper vendor project supplies the historical proprietary payloads.
+Stock firmware remains useful for independent blob-version and partition-map
+verification.
+
+This script does not flash or modify a phone. A generated OTA ZIP is not
+considered release-ready until image sizes, recovery behavior and physical
+GT-S5830 hardware tests pass.
 EOF
