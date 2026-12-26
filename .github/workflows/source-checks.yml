@@ -169,6 +169,8 @@ jobs:
           test -s kernel/arch/arm/boot/zImage
           file kernel/arch/arm/boot/zImage
           cp kernel/.config kernel/kestrel.config
+          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j2 modules
+          find kernel -type f -name "*.ko" -print -quit | grep -q .
           "${CROSS_COMPILE}readelf" -h kernel/vmlinux | grep -E 'Class:.*ELF32|Machine:.*ARM'
       - name: Upload Cooper kernel build outputs
         uses: actions/upload-artifact@v4
@@ -179,5 +181,6 @@ jobs:
             kernel/kestrel.config
             kernel/System.map
             kernel/vmlinux
+            kernel/**/*.ko
           if-no-files-found: error
           retention-days: 14
