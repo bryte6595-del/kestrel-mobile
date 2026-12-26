@@ -32,3 +32,7 @@ The resulting lock file should be reviewed and committed to the Kestrel reposito
 ## Current limitation
 
 The platform source has not yet been synced as a complete repo client, so no full project lock file exists. The current branch and manifest commit are research references only. A reproducible build cannot be claimed until the lock-generation script passes on the full checkout and a clean build from that lock succeeds.
+
+## Local manifest overrides
+
+The upstream Gingerbread `default.xml` already defines `frameworks/base` and `hardware/msm7k`. The Cooper local manifest must remove those exact default projects before adding the reviewed camera-compatible revisions at the same checkout paths. Without the two `remove-project` entries, the repo manifest can contain duplicate checkout paths and fail during manifest parsing/sync. The static app audit asserts both replacements are present. The full `repo init` and `repo sync` still need to be run on the dedicated legacy build host.
