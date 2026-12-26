@@ -17,7 +17,7 @@ import java.io.IOException;
  * Minimal Cooper flashlight front-end.
  *
  * The kernel driver exposes /dev/ledflash. Its audited write interface is
- * ASCII '1\n' to enable and ASCII '0\n' to disable. The newline also
+ * ASCII '1\\n' to enable and ASCII '0\\n' to disable. The newline also
  * terminates input for the original, unpatched Cooper driver's atoi().
  * The app is platform-signed
  * and uses android.uid.system; init must grant root:system 0660 on the node.
@@ -32,7 +32,6 @@ public final class TorchActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -87,26 +86,43 @@ public final class TorchActivity extends Activity {
         setTorch(false);
     }
 
-    private void setTorch(boolean turnOn) {
+    private void writeDevice(boolean turnOn) throws IOException {
         FileOutputStream output = null;
         try {
             output = new FileOutputStream(DEVICE);
-            output.write(new byte[] { (byte) (turnOn ? '1' : '0'), (byte) '\n' });
+            output.write(new byte[] { (byte) (turnOn ? '1' : '0'), (byte) '\\n' });
             output.flush();
+        } finally {
+            if (output != null) {
+                output.close();
+            }
+        }
+    }
+
+    private void setTorch(boolean turnOn) {
+        try {
+            writeDevice(turnOn);
             enabled = turnOn;
             status.setText(enabled ? "Torch is on" : "Torch is off");
             toggle.setText(enabled ? "TURN OFF" : "TURN ON");
+            if (enabled) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
         } catch (IOException error) {
-            enabled = false;
-            status.setText("Flash hardware is unavailable");
-            toggle.setText("TRY AGAIN");
-        } finally {
-            if (output != null) {
+            // A failed enable may have partially reached the driver. Make a
+            // best-effort OFF write and never keep the display awake on failure.
+            if (turnOn) {
                 try {
-                    output.close();
+                    writeDevice(false);
                 } catch (IOException ignored) {
                 }
             }
+            enabled = false;
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            status.setText("Flash hardware is unavailable");
+            toggle.setText("TRY AGAIN");
         }
     }
 
