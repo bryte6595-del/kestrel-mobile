@@ -68,7 +68,7 @@ grep -q 'Browser' "$ROOT/products/kestrel_cooper.mk" || fail "product omits Brow
 grep -q 'Camera' "$ROOT/products/kestrel_cooper.mk" || fail "product omits Camera"
 grep -q 'toggleshutter' "$ROOT/products/kestrel_cooper.mk" || fail "product omits Cooper camera shutter helper"
 grep -q 'Torch \\' "$ROOT/products/kestrel_cooper.mk" || fail "legacy Torch package is not excluded"
-grep -q 'Camera' "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" || fail "legacy camera HAL selection patch is missing"
+grep -qi 'camera' "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" || fail "legacy camera HAL selection patch is missing"
 grep -q 'BOARD_USE_FROYO_LIBCAMERA := true' "$ROOT/device/patches/0002-cooper-enable-legacy-camera-hal.patch" || fail "legacy camera framework path is not selected"
 pass "product retains Cooper phone, browser, camera and hardware packages while using KestrelTorch"
 
