@@ -50,7 +50,9 @@ grep -q 'LOCAL_CERTIFICATE := platform' "$ROOT/apps/KestrelTorch/Android.mk" || 
 grep -q '/dev/ledflash' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch does not target the Cooper flash device"
 grep -q 'output.write(new byte\[\]' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch command is not newline-terminated for the legacy driver"
 grep -q 'copy_from_user' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "LED flash write hardening patch is missing"
-grep -q 'writeDevice(false)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not attempt a best-effort OFF after a failed enable"
+grep -q 'writeDevice(false)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not attempt a best-effort OFF after a failed write"
+grep -q 'enabled = !offConfirmed' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch incorrectly assumes OFF succeeded after an I/O failure"
+grep -q 'Torch may still be on. Tap to retry OFF.' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not expose an OFF retry when LED state is uncertain"
 grep -q 'clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not release the screen-on flag when disabled"
 pass "KestrelTorch uses the Cooper character device with platform identity, failure cleanup and conditional screen-on behavior"
 
