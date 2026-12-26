@@ -13,6 +13,7 @@ jobs:
         run: |
           bash -n scripts/audit-kestrel-apps.sh
           bash -n scripts/audit-cooper-hardware.sh
+          bash -n scripts/audit-cooper-vendor.sh
           bash -n scripts/apply-cooper-patches.sh
           bash -n scripts/freeze-repo-manifest.sh
           bash -n scripts/preflight.sh
@@ -33,6 +34,14 @@ jobs:
           repository: LineageOS/android_device_samsung_cooper
           ref: 8e91f78ab783e6eeb8c62e4fb83750a5032134b7
           path: third_party/cooper-device
+      - name: Checkout pinned Cooper proprietary vendor payloads
+        uses: actions/checkout@v4
+        with:
+          repository: stu1705/android_samsung_vendor_cooper
+          ref: 9f923fef59aa3839f6ac21ceb8865b779f7c7344
+          path: third_party/cooper-vendor
+      - name: Audit Cooper proprietary payloads and makefile paths
+        run: bash scripts/audit-cooper-vendor.sh third_party/cooper-vendor
       - name: Checkout pinned MSM7K hardware HAL
         uses: actions/checkout@v4
         with:
