@@ -37,7 +37,7 @@ IMPORTANT: these are proprietary historical binaries in a third-party public rep
 
 1. device_cooper.mk inherits the vendor makefile if present, so the pinned vendor project is now available at the expected path.
 2. The upstream BoardConfig defaults to a camera stub. Kestrel's patch switches to the legacy Qualcomm camera path and builds the MSM7K HAL; both patches must apply and compile. The camera still needs physical preview, capture, autofocus and flash testing.
-3. The device tree selects its own prebuilt kernel by default. Kestrel's separately compiled kernel must be explicitly substituted only after verifying its config, module ABI, ramdisk assumptions and partition header expectations.
+3. Kestrel now explicitly selects the separately built Cooper kernel at kernel/samsung/msm7x27/arch/arm/boot/zImage. The bootstrap builds it before the Android system build. A kernel patch changes CONFIG_LOCALVERSION to -perf-CL882825 to match the proprietary FSR, FSR-STL, sec_param and AR6000 module vermagic. The CIFS module is rebuilt from that same kernel; TUN is built in and the stale tun.ko is excluded. Ramdisk, partition-header and physical boot compatibility still require validation.
 4. Kestrel now retains the Cooper autofocus/flash feature declarations and Camera app because the camera-stub switch is part of the mandatory patch set. If camera HAL compilation or device tests fail, those declarations must be removed again.
 5. The historical vendor product makefile used PRODUCT_PACKAGES := and PRODUCT_COPY_FILES := mid-way through device inheritance, which erased accumulated CM7.2 packages and copy rules. Kestrel now applies a small vendor patch converting those assignments to append operations, then explicitly restores the essential Cooper packages. Device-tree Wi-Fi config expects /system/wifi/ar6000.ko; the vendor payload and makefile provide that path. This is a source-level consistency match, not a successful Wi-Fi test.
 
@@ -45,7 +45,8 @@ IMPORTANT: these are proprietary historical binaries in a third-party public rep
 
 - Sync the pinned Gingerbread platform, Cooper device tree, vendor payload, kernel, and Kestrel source.
 - Run scripts/audit-cooper-vendor.sh vendor/samsung/cooper.
-- Apply Cooper kernel/device/HAL patches and run the existing patch applicability audit.
+- Apply Cooper kernel/device/HAL/vendor patches and run the existing patch applicability audit.
+- Build the patched kernel first; the product points at its zImage and matching CIFS module.
 - Resolve the camera stub and kernel substitution before producing a release image.
 - Build baseline system and recovery images in a suitable large legacy build environment.
 - Inspect image sizes against exact GT-S5830 partition capacities.
@@ -54,4 +55,4 @@ IMPORTANT: these are proprietary historical binaries in a third-party public rep
 
 ## What this does not claim
 
-No complete Android ROM has been compiled, no recovery ZIP has been produced, and no physical phone has been tested. A successful Cooper kernel build is a prerequisite, not a substitute for those milestones.
+No complete Android ROM has been compiled, no recovery ZIP has been produced, and no physical phone has been tested. The kernel's module release string has been aligned with the proprietary modules, but the final kernel build and complete ROM still need to pass CI and a physical boot test. A successful Cooper kernel build is a prerequisite, not a substitute for those milestones.
