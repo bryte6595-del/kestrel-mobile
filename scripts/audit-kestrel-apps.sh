@@ -35,6 +35,10 @@ grep -q 'org.kestrel.notes.NotesActivity' "$ROOT/apps/KestrelHome/src/org/kestre
 grep -q 'org.kestrel.torch.TorchActivity' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher does not expose the Torch shortcut"
 pass "launcher exposes direct Notes and Torch shortcuts"
 
+grep -q 'android.widget.ScrollView' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher shortcuts are not scrollable"
+grep -q 'untilNextMinute' "$ROOT/apps/KestrelHome/src/org/kestrel/home/HomeActivity.java" || fail "launcher clock is not aligned to minute boundaries"
+pass "launcher supports small screens and avoids clock-timer drift"
+
 if grep -Rqi 'android.permission.INTERNET' "$ROOT/apps/KestrelNotes/AndroidManifest.xml"; then
   fail "KestrelNotes unexpectedly requests internet permission"
 fi
@@ -46,7 +50,11 @@ grep -q 'LOCAL_CERTIFICATE := platform' "$ROOT/apps/KestrelTorch/Android.mk" || 
 grep -q '/dev/ledflash' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch does not target the Cooper flash device"
 grep -q 'output.write(new byte\[\]' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "KestrelTorch command is not newline-terminated for the legacy driver"
 grep -q 'copy_from_user' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "LED flash write hardening patch is missing"
-pass "KestrelTorch uses the Cooper character device with platform identity and a hardened driver patch"
+grep -q 'writeDevice(false)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not attempt a best-effort OFF after a failed write"
+grep -q 'enabled = !offConfirmed' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch incorrectly assumes OFF succeeded after an I/O failure"
+grep -q 'Torch may still be on. Tap to retry OFF.' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not expose an OFF retry when LED state is uncertain"
+grep -q 'clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)' "$ROOT/apps/KestrelTorch/src/org/kestrel/torch/TorchActivity.java" || fail "torch does not release the screen-on flag when disabled"
+pass "KestrelTorch uses the Cooper character device with platform identity, failure cleanup and conditional screen-on behavior"
 
 grep -q 'KestrelHome' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelHome"
 grep -q 'KestrelNotes' "$ROOT/products/kestrel_cooper.mk" || fail "product does not include KestrelNotes"
@@ -61,8 +69,11 @@ grep -q 'LineageOS/android_device_samsung_cooper' "$ROOT/device/manifests/cooper
 grep -q 'androidarmv6/android_kernel_samsung_msm7x27' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not include the Cooper kernel candidate"
 grep -q 'CM-Archive/android_hardware_msm7k' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin MSM7K camera HAL source"
 grep -q 'CM-Archive/android_frameworks_base' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin Gingerbread camera framework"
+grep -q '<remove-project name="CM-Archive/android_frameworks_base" />' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not replace the default frameworks/base project before pinning its camera-compatible revision"
+grep -q '<remove-project name="CM-Archive/android_hardware_msm7k" />' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not replace the default hardware/msm7k project before pinning its reviewed revision"
 grep -q 'bryte6595-del/kestrel-mobile' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not reference Kestrel sources"
-pass "local manifest pins Cooper device/kernel, legacy camera framework/HAL and Kestrel source"
+grep -q 'revision="56ed40d8ab05c84d9364d481740820be11a0f72c"' "$ROOT/device/manifests/cooper.xml" || fail "device manifest does not pin the reviewed Kestrel optimization source revision"
+pass "local manifest pins Cooper device/kernel, legacy camera framework/HAL and reviewed Kestrel source"
 
 echo
 echo "Static source audit complete. This does not compile the apps or certify hardware compatibility."

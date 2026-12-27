@@ -8,6 +8,11 @@
            remote="github"
            revision="8e91f78ab783e6eeb8c62e4fb83750a5032134b7" />
 
+  <!-- The Gingerbread default manifest already checks out these projects at the same paths.
+       Remove the defaults before replacing them with the reviewed camera-compatible revisions. -->
+  <remove-project name="CM-Archive/android_frameworks_base" />
+  <remove-project name="CM-Archive/android_hardware_msm7k" />
+
   <!-- Pin the legacy camera service and Qualcomm MSM7K HAL used by patches. -->
   <project name="CM-Archive/android_frameworks_base"
            path="frameworks/base"
@@ -26,9 +31,10 @@
            remote="github"
            revision="e1efa8d7e72b8d980f94eff9c6e0376ac6178772" />
 
-  <!-- Kestrel applications, patches and product definitions. -->
+  <!-- Pin Kestrel source to the reviewed optimization-pass commit. Update this SHA
+       whenever a newer Kestrel change is intended for the Android source sync. -->
   <project name="bryte6595-del/kestrel-mobile"
            path="vendor/kestrel"
            remote="github"
-           revision="14adc8f9353fb7b1802ca9d7f14db2775240593f" />
+           revision="56ed40d8ab05c84d9364d481740820be11a0f72c" />
 </manifest>

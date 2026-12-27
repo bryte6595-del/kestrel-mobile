@@ -13,6 +13,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
@@ -40,10 +41,12 @@ public class HomeActivity extends Activity {
         "Phone", "Contacts", "Messages", "Alarms", "Notes", "Torch", "All apps"
     };
 
+    // Align updates to the next wall-clock minute instead of drifting from launch time.
     private final Runnable clockTick = new Runnable() {
         public void run() {
             refreshClock();
-            clockHandler.postDelayed(this, 60000);
+            long untilNextMinute = 60000L - (System.currentTimeMillis() % 60000L);
+            clockHandler.postDelayed(this, untilNextMinute);
         }
     };
 
@@ -71,11 +74,19 @@ public class HomeActivity extends Activity {
         root.addView(clock, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.FILL_PARENT, 42));
 
+        // Keep branding and clock visible while allowing the shortcuts to scroll
+        // on the Cooper's small display and with larger accessibility font scales.
+        ScrollView shortcuts = new ScrollView(this);
+        shortcuts.setFillViewport(true);
+        LinearLayout shortcutList = new LinearLayout(this);
+        shortcutList.setOrientation(LinearLayout.VERTICAL);
+
         for (int i = 0; i < labels.length; i++) {
             final int action = i;
             Button button = new Button(this);
             button.setText(labels[i]);
             button.setTextSize(17);
+            button.setMinHeight(54);
             button.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View view) {
                     if (action == APPS) {
@@ -86,10 +97,17 @@ public class HomeActivity extends Activity {
                 }
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.FILL_PARENT, 0, 1.0f);
+                LinearLayout.LayoutParams.FILL_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = 3;
-            root.addView(button, lp);
+            shortcutList.addView(button, lp);
         }
+
+        shortcuts.addView(shortcutList, new ScrollView.LayoutParams(
+            ScrollView.LayoutParams.FILL_PARENT,
+            ScrollView.LayoutParams.WRAP_CONTENT));
+        root.addView(shortcuts, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.FILL_PARENT, 0, 1.0f));
 
         setContentView(root);
         refreshClock();

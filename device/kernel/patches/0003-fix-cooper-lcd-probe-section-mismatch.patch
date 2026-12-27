@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] video: msm: cooper: keep LCD probe outside init memory
+
+The platform_driver structure retains the probe callback after driver
+registration. The callback can therefore be invoked after init memory is
+freed. Do not mark the Cooper S6D16A0X probe function __init.
+
+This also resolves the section mismatch reported by modpost for
+this_driver.probe.
+
+---
+ drivers/video/msm/lcdc_s6d16a0x_cooper.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/video/msm/lcdc_s6d16a0x_cooper.c b/drivers/video/msm/lcdc_s6d16a0x_cooper.c
+old mode 100755
+new mode 100755
+index 0000000..0000000
+--- a/drivers/video/msm/lcdc_s6d16a0x_cooper.c
++++ b/drivers/video/msm/lcdc_s6d16a0x_cooper.c
+@@ -862,4 +862,4 @@
+ #endif
+ 
+-static int __init s6d16a0x_probe(struct platform_device *pdev)
++static int s6d16a0x_probe(struct platform_device *pdev)
+ {

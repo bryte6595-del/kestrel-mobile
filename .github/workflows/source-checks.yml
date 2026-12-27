@@ -15,6 +15,10 @@ jobs:
           bash -n scripts/audit-cooper-hardware.sh
           bash -n scripts/apply-cooper-patches.sh
           bash -n scripts/freeze-repo-manifest.sh
+          bash -n scripts/preflight.sh
+          bash -n scripts/bootstrap-gingerbread.sh
+          bash -n scripts/compile-apps-api10.sh
+          bash -n scripts/audit-cooper-kernel-artifact.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
@@ -105,3 +109,91 @@ jobs:
             ! grep -q 'lights.msm7k.so' vendor/samsung/cooper/cooper-vendor-blobs.mk
           )
           rm -rf "$work"
+
+  app-api10-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 8 for legacy source compatibility
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Compile Kestrel apps against Android 2.3.3 (API 10)
+        run: bash scripts/compile-apps-api10.sh
+
+  cooper-kernel-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Kestrel build definitions and patches
+        uses: actions/checkout@v4
+      - name: Checkout pinned Cooper kernel source
+        uses: actions/checkout@v4
+        with:
+          repository: androidarmv6/android_kernel_samsung_msm7x27
+          ref: e1efa8d7e72b8d980f94eff9c6e0376ac6178772
+          path: kernel
+          fetch-depth: 1
+      - name: Install legacy toolchain runtime dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y libc6-i386 lib32z1 zlib1g:i386
+      - name: Download pinned Android ARM EABI 4.4.3 toolchain
+        run: |
+          set -euo pipefail
+          url="https://android.googlesource.com/platform/prebuilt/+archive/6c89c6601a699707500003b782406482c4c3050b/linux-x86/toolchain/arm-eabi-4.4.3.tar.gz"
+          mkdir -p "$RUNNER_TEMP/arm-eabi-4.4.3"
+          curl --fail --location --retry 3 "$url" -o "$RUNNER_TEMP/arm-eabi-4.4.3.tar.gz"
+          tar -xzf "$RUNNER_TEMP/arm-eabi-4.4.3.tar.gz" -C "$RUNNER_TEMP/arm-eabi-4.4.3"
+          test -x "$RUNNER_TEMP/arm-eabi-4.4.3/bin/arm-eabi-gcc"
+          echo "$RUNNER_TEMP/arm-eabi-4.4.3/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/arm-eabi-4.4.3/bin/arm-eabi-gcc" --version
+      - name: Apply Kestrel Cooper LED driver hardening patch
+        run: |
+          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
+          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch"
+      - name: Apply modern Perl compatibility patch for legacy kernel scripts
+        run: |
+          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
+          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0002-timeconst-modern-perl-compat.patch"
+      - name: Fix Cooper LCD probe section lifetime bug
+        run: |
+          git -C kernel apply --check "$GITHUB_WORKSPACE/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch"
+          git -C kernel apply "$GITHUB_WORKSPACE/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch"
+      - name: Configure and compile Cooper kernel
+        run: |
+          set -euo pipefail
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=arm-eabi-
+          make -C kernel ARCH=arm cyanogenmod_cooper_defconfig
+          set -o pipefail
+          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y V=1 -j2 zImage 2>&1 | tee "$RUNNER_TEMP/cooper-kernel-zimage.log"
+          if grep -Eq 'Found [1-9][0-9]* section mismatch' "$RUNNER_TEMP/cooper-kernel-zimage.log"; then
+            echo "ERROR: kernel link contains section mismatches; refusing to publish a device candidate."
+            grep -n -B3 -A5 'section mismatch' "$RUNNER_TEMP/cooper-kernel-zimage.log" || true
+            exit 1
+          fi
+          test -s kernel/arch/arm/boot/zImage
+          file kernel/arch/arm/boot/zImage
+          cp kernel/.config kernel/kestrel.config
+          make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j2 modules
+          find kernel -type f -name "*.ko" -print -quit | grep -q .
+          "${CROSS_COMPILE}readelf" -h kernel/vmlinux | grep -E 'Class:.*ELF32|Machine:.*ARM'
+          cp "$RUNNER_TEMP/cooper-kernel-zimage.log" kernel/kestrel-kernel-build.log
+          bash "$GITHUB_WORKSPACE/scripts/audit-cooper-kernel-artifact.sh" kernel
+      - name: Upload Cooper kernel build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kestrel-cooper-kernel-${{ github.sha }}
+          path: |
+            kernel/arch/arm/boot/zImage
+            kernel/kestrel.config
+            kernel/System.map
+            kernel/vmlinux
+            kernel/**/*.ko
+            kernel/kestrel-kernel-build.log
+          if-no-files-found: error
+          retention-days: 14

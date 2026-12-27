@@ -31,6 +31,7 @@ grep -q 'copy_from_user' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-bu
 grep -q 'mdelay(1)' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "torch mode does not enforce the flash IC shutdown interval"
 grep -q 'gpio_set_value(CAM_FLASH_FLEN, 0)' "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "torch mode does not force strobe enable low"
 git -C "$KERNEL_TREE" apply --check "$ROOT/device/kernel/patches/0001-ledflash-copy-user-buffer-safely.patch" || fail "LED flash hardening patch does not apply cleanly"
+git -C "$KERNEL_TREE" apply --check "$ROOT/device/kernel/patches/0003-fix-cooper-lcd-probe-section-mismatch.patch" || fail "Cooper LCD probe section-lifetime patch does not apply cleanly"
 pass "Cooper sensor, flash driver and safe-write patch match the pinned kernel"
 
 grep -q 'USE_CAMERA_STUB:= true' "$DEVICE_TREE/BoardConfig.mk" || fail "pinned Cooper BoardConfig baseline changed"

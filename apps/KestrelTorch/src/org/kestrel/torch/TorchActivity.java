@@ -32,7 +32,6 @@ public final class TorchActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -87,25 +86,50 @@ public final class TorchActivity extends Activity {
         setTorch(false);
     }
 
-    private void setTorch(boolean turnOn) {
+    private void writeDevice(boolean turnOn) throws IOException {
         FileOutputStream output = null;
         try {
             output = new FileOutputStream(DEVICE);
             output.write(new byte[] { (byte) (turnOn ? '1' : '0'), (byte) '\n' });
             output.flush();
+        } finally {
+            if (output != null) {
+                output.close();
+            }
+        }
+    }
+
+    private void setTorch(boolean turnOn) {
+        try {
+            writeDevice(turnOn);
             enabled = turnOn;
             status.setText(enabled ? "Torch is on" : "Torch is off");
             toggle.setText(enabled ? "TURN OFF" : "TURN ON");
+            if (enabled) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            }
         } catch (IOException error) {
-            enabled = false;
-            status.setText("Flash hardware is unavailable");
-            toggle.setText("TRY AGAIN");
-        } finally {
-            if (output != null) {
-                try {
-                    output.close();
-                } catch (IOException ignored) {
-                }
+            // A failed write may have partially reached the driver. Retry OFF
+            // before claiming the LED is disabled.
+            boolean offConfirmed = false;
+            try {
+                writeDevice(false);
+                offConfirmed = true;
+            } catch (IOException ignored) {
+            }
+
+            enabled = !offConfirmed;
+            if (enabled) {
+                // Keep the activity awake and make the next tap an OFF retry.
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                status.setText("Torch may still be on. Tap to retry OFF.");
+                toggle.setText("TURN OFF");
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                status.setText("Flash hardware is unavailable");
+                toggle.setText("TRY AGAIN");
             }
         }
     }
