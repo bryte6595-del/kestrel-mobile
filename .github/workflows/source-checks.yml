@@ -18,6 +18,7 @@ jobs:
           bash -n scripts/preflight.sh
           bash -n scripts/bootstrap-gingerbread.sh
           bash -n scripts/compile-apps-api10.sh
+          bash -n scripts/audit-cooper-kernel-artifact.sh
           sh -n scripts/extract-stock-blobs-offline.sh
       - name: Audit app and product source
         run: bash scripts/audit-kestrel-apps.sh
@@ -181,6 +182,8 @@ jobs:
           make -C kernel ARCH=arm CROSS_COMPILE="$CROSS_COMPILE" CONFIG_DEBUG_SECTION_MISMATCH=y -j2 modules
           find kernel -type f -name "*.ko" -print -quit | grep -q .
           "${CROSS_COMPILE}readelf" -h kernel/vmlinux | grep -E 'Class:.*ELF32|Machine:.*ARM'
+          cp "$RUNNER_TEMP/cooper-kernel-zimage.log" kernel/kestrel-kernel-build.log
+          bash "$GITHUB_WORKSPACE/scripts/audit-cooper-kernel-artifact.sh" kernel
       - name: Upload Cooper kernel build outputs
         uses: actions/upload-artifact@v4
         with:
@@ -191,6 +194,6 @@ jobs:
             kernel/System.map
             kernel/vmlinux
             kernel/**/*.ko
-            ${{ runner.temp }}/cooper-kernel-zimage.log
+            kernel/kestrel-kernel-build.log
           if-no-files-found: error
           retention-days: 14
